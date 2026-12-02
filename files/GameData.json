@@ -2,8 +2,8 @@
   "waves": [
     {
       "id": 1,
-      "duration": 15,
-      "shotInterval": 1.2,
+      "duration": 3,
+      "shotInterval": 0.9,
       "spawnInterval": 1.2,
       "enemy2Chance": 0,
       "enemies": [
@@ -17,7 +17,7 @@
     },
     {
       "id": 2,
-      "duration": 40,
+      "duration": 20,
       "shotInterval": 0.9,
       "spawnInterval": 1,
       "enemy2Chance": 20,
@@ -32,7 +32,7 @@
     },
     {
       "id": 3,
-      "duration": 40,
+      "duration": 3,
       "shotInterval": 0.8,
       "spawnInterval": 0.8,
       "enemy2Chance": 40,
@@ -74,6 +74,36 @@
           }
         }
       ]
+    },
+    {
+      "id": 6,
+      "duration": 3,
+      "shotInterval": 0.8,
+      "spawnInterval": 0.8,
+      "enemy2Chance": 80,
+      "enemies": [
+        {
+          "type": "mob1",
+          "stats": {
+            "speed": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "duration": 3,
+      "shotInterval": 0.8,
+      "spawnInterval": 0.8,
+      "enemy2Chance": 80,
+      "enemies": [
+        {
+          "type": "mob1",
+          "stats": {
+            "speed": 300
+          }
+        }
+      ]
     }
   ],
   "sputniki": [
@@ -82,14 +112,33 @@
       "name": "Жужик",
       "price": 5,
       "iconFrame": 0,
-      "behavior": "single_target"
+      "behavior": "single_target",
+      "levels": [
+        {},
+        {
+          "shootInterval": 2
+        },
+        {
+          "shootInterval": 1
+        }
+        
+      ]
     },
     {
       "id": "zaika",
       "name": "Зайка",
       "price": 10,
       "iconFrame": 1,
-      "behavior": "support"
+      "behavior": "support",
+      "levels": [
+        {},
+        {
+          "hpInterval": 10
+        },
+        {
+          "hpInterval": 5
+        }
+      ]
     },
     {
       "id": "tomato",

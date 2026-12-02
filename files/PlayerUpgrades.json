@@ -3,7 +3,7 @@
         {
             "id": 0,
             "name": "Базовая стрельба",
-            "shootInterval": 1.5
+            "shootInterval": 1
         },
         {
             "id": 1,

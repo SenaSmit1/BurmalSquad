@@ -182,10 +182,10 @@
 				{
 					"id": "compare-two-values",
 					"objectClass": "System",
-					"sid": 938014253899073,
+					"sid": 416306820340975,
 					"parameters": {
 						"first-value": "RunData.Get(\"zhuzhik\")",
-						"comparison": 0,
+						"comparison": 5,
 						"second-value": "1"
 					}
 				}
@@ -197,6 +197,15 @@
 					"sid": 239237645483719,
 					"parameters": {
 						"visibility": "visible"
+					}
+				},
+				{
+					"id": "set-animation",
+					"objectClass": "SputnikZhuzhik",
+					"sid": 428145996698338,
+					"parameters": {
+						"animation": "\"\" & RunData.Get(\"zhuzhik\") & \"\"",
+						"from": "beginning"
 					}
 				}
 			],
@@ -213,10 +222,10 @@
 				{
 					"id": "compare-two-values",
 					"objectClass": "System",
-					"sid": 246102447356551,
+					"sid": 573945085785360,
 					"parameters": {
 						"first-value": "RunData.Get(\"zaika\")",
-						"comparison": 0,
+						"comparison": 5,
 						"second-value": "1"
 					}
 				}
@@ -228,6 +237,15 @@
 					"sid": 182645460146799,
 					"parameters": {
 						"visibility": "visible"
+					}
+				},
+				{
+					"id": "set-animation",
+					"objectClass": "SputnikBunny",
+					"sid": 408759682845974,
+					"parameters": {
+						"animation": "\"\" & RunData.Get(\"zaika\") & \"\"",
+						"from": "beginning"
 					}
 				}
 			],
@@ -1053,7 +1071,7 @@
 								"for (let i = 0; i < companionKeys.length; i++) {",
 								"    const key = companionKeys[i];",
 								"",
-								"    if (data.get(key) === 0) {",
+								"    if (data.get(key) < 2) {",
 								"        availableIndexes.push(i);",
 								"    }",
 								"}",
