@@ -185,6 +185,33 @@
 							}
 						},
 						{
+							"type": "script",
+							"language": "javascript",
+							"script": [
+								"const runData = runtime.objects.RunData.getFirstInstance();",
+								"const data = runData.getDataMap();",
+								"",
+								"const relicIds = [",
+								"    \"LifeApple\",",
+								"    \"LuckyDice\",",
+								"    \"FishTotem\",",
+								"    \"NatureHeart\",",
+								"    \"ForbiddenBook\",",
+								"    \"BeastJaw\",",
+								"    \"PhoenixWing\",",
+								"    \"ThornOrb\",",
+								"    \"EnergyCapsule\",",
+								"    \"SteelFeather\"",
+								"];",
+								"",
+								"for (const id of relicIds) {",
+								"    data.set(id, 0);",
+								"}",
+								"",
+								"console.log(\"Relics reset for new run\");"
+							]
+						},
+						{
 							"id": "go-to-layout",
 							"objectClass": "System",
 							"sid": 544980037562192,

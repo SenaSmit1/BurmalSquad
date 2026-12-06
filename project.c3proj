@@ -147,7 +147,7 @@
 			"ShopSlot",
 			"BuyButton",
 			"sputnikBullet",
-			"Price",
+			"SputnikPrice",
 			"Keyboard",
 			"RunData",
 			"ShopManager",
@@ -166,7 +166,16 @@
 			"StatisticText",
 			"KillsCount",
 			"GameTime",
-			"StatisticCoins"
+			"StatisticCoins",
+			"LossMenu",
+			"LossIcon",
+			"ToMenuButton3",
+			"AgainButton",
+			"RelicBuyButton",
+			"RelicSlot",
+			"LeftPrice",
+			"RightPrice",
+			"DebugText"
 		],
 		"subfolders": []
 	},
