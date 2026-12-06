@@ -42,6 +42,16 @@
 			"sid": 804768505547415
 		},
 		{
+			"eventType": "variable",
+			"name": "GameTimer",
+			"type": "number",
+			"initialValue": "0",
+			"comment": "",
+			"isStatic": false,
+			"isConstant": false,
+			"sid": 808534179757589
+		},
+		{
 			"eventType": "block",
 			"conditions": [
 				{
@@ -162,8 +172,16 @@
 				},
 				{
 					"id": "set-visible",
-					"objectClass": "Sprite2",
+					"objectClass": "SputnikApple",
 					"sid": 723141281942901,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "WinMenu",
+					"sid": 223859805619537,
 					"parameters": {
 						"visibility": "invisible"
 					}
@@ -273,7 +291,7 @@
 			"actions": [
 				{
 					"id": "set-visible",
-					"objectClass": "Sprite2",
+					"objectClass": "SputnikApple",
 					"sid": 948674523794796,
 					"parameters": {
 						"visibility": "visible"
@@ -367,18 +385,18 @@
 				},
 				{
 					"id": "set-x",
-					"objectClass": "Sprite2",
+					"objectClass": "SputnikApple",
 					"sid": 324203318845033,
 					"parameters": {
-						"x": "lerp(Sprite2.X, Player.X - 50, 0.09)"
+						"x": "lerp(SputnikApple.X, Player.X - 50, 0.09)"
 					}
 				},
 				{
 					"id": "set-y",
-					"objectClass": "Sprite2",
+					"objectClass": "SputnikApple",
 					"sid": 587786317294950,
 					"parameters": {
-						"y": "lerp(Sprite2.Y, Player.Y - 50, 1.7)"
+						"y": "lerp(SputnikApple.Y, Player.Y - 50, 1.7)"
 					}
 				}
 			],
@@ -587,16 +605,6 @@
 					}
 				},
 				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 697471492709798,
-					"parameters": {
-						"first-value": "Enemy1.Targeted",
-						"comparison": 0,
-						"second-value": "0"
-					}
-				},
-				{
 					"id": "is-visible",
 					"objectClass": "SputnikZhuzhik",
 					"sid": 443426130985823
@@ -789,15 +797,6 @@
 					}
 				},
 				{
-					"id": "set-eventvar-value",
-					"objectClass": "System",
-					"sid": 302502619299211,
-					"parameters": {
-						"variable": "GlobalCoins",
-						"value": "0"
-					}
-				},
-				{
 					"id": "set-visible",
 					"objectClass": "ResultBg",
 					"sid": 835966186269027,
@@ -815,9 +814,50 @@
 					}
 				},
 				{
+					"id": "set-eventvar-value",
+					"objectClass": "System",
+					"sid": 589358565613833,
+					"parameters": {
+						"variable": "GlobalCoins",
+						"value": "0"
+					}
+				},
+				{
 					"id": "clear",
 					"objectClass": "RunData",
 					"sid": 649336833019640
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "WinMenu",
+					"sid": 275154859567919,
+					"parameters": {
+						"visibility": "visible"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "KillsCount",
+					"sid": 860242532792334,
+					"parameters": {
+						"text": "\"убито: \" & Player.KilledEnemies"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "GameTime",
+					"sid": 551475983055821,
+					"parameters": {
+						"text": "\"время: \" & round(GameTimer) & \" сек.\""
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "StatisticCoins",
+					"sid": 898491943423515,
+					"parameters": {
+						"text": "\"заработано: \" & GlobalCoins"
+					}
 				}
 			],
 			"sid": 205400284107853
@@ -1181,7 +1221,7 @@
 					"actions": [
 						{
 							"id": "set-visible",
-							"objectClass": "ToMenuButton",
+							"objectClass": "ToMenuButton1",
 							"sid": 495270730372922,
 							"parameters": {
 								"visibility": "visible"
@@ -1302,12 +1342,12 @@
 					"parameters": {
 						"mouse-button": "left",
 						"click-type": "clicked",
-						"object-clicked": "ToMenuButton"
+						"object-clicked": "ToMenuButton1"
 					}
 				},
 				{
 					"id": "is-visible",
-					"objectClass": "ToMenuButton",
+					"objectClass": "ToMenuButton1",
 					"sid": 538288650541606
 				}
 			],
@@ -1330,6 +1370,45 @@
 				}
 			],
 			"sid": 798164007012699
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-object-clicked",
+					"objectClass": "Мышь",
+					"sid": 811811925172518,
+					"parameters": {
+						"mouse-button": "left",
+						"click-type": "clicked",
+						"object-clicked": "ToMenuButton2"
+					}
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "ToMenuButton2",
+					"sid": 787414319019022
+				}
+			],
+			"actions": [
+				{
+					"id": "go-to-layout",
+					"objectClass": "System",
+					"sid": 989706215863564,
+					"parameters": {
+						"layout": "Main Menu"
+					}
+				},
+				{
+					"id": "set-time-scale",
+					"objectClass": "System",
+					"sid": 984384950023402,
+					"parameters": {
+						"time-scale": "1.0"
+					}
+				}
+			],
+			"sid": 428121201188434
 		},
 		{
 			"eventType": "block",
@@ -1416,6 +1495,15 @@
 					"sid": 595491302468963,
 					"parameters": {
 						"variable": "WaveTimer",
+						"value": "dt"
+					}
+				},
+				{
+					"id": "add-to-eventvar",
+					"objectClass": "System",
+					"sid": 487477487007498,
+					"parameters": {
+						"variable": "GameTimer",
 						"value": "dt"
 					}
 				}
