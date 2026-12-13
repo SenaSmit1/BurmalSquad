@@ -466,6 +466,93 @@
 			"eventType": "block",
 			"conditions": [
 				{
+					"id": "every-x-seconds",
+					"objectClass": "System",
+					"sid": 973957779144825,
+					"parameters": {
+						"interval-seconds": "5"
+					}
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "SputnikShip",
+					"sid": 402394335675501
+				}
+			],
+			"actions": [
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 268280622353728,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "SputnikShip.X",
+						"y": "SputnikShip.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 840497053438262,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "90"
+					}
+				},
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 223426155759893,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "SputnikShip.X",
+						"y": "SputnikShip.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 714472055197236,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "0"
+					}
+				},
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 654392059112730,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "SputnikShip.X",
+						"y": "SputnikShip.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 454167129504995,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "180"
+					}
+				}
+			],
+			"sid": 411640350832718
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
 					"id": "on-collision-with-another-object",
 					"objectClass": "Player",
 					"sid": 143076479799788,
@@ -573,6 +660,16 @@
 					}
 				},
 				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 252202812949912,
+					"parameters": {
+						"first-value": "Enemy1.Targeted",
+						"comparison": 0,
+						"second-value": "0"
+					}
+				},
+				{
 					"id": "pick-nearestfurthest",
 					"objectClass": "Enemy1",
 					"sid": 544365596495958,
@@ -634,6 +731,81 @@
 				}
 			],
 			"sid": 858260842177471
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "every-x-seconds",
+					"objectClass": "System",
+					"sid": 455563240884367,
+					"parameters": {
+						"interval-seconds": "6"
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 885588079035522,
+					"parameters": {
+						"first-value": "Enemy1.Targeted",
+						"comparison": 0,
+						"second-value": "0"
+					}
+				},
+				{
+					"id": "pick-nearestfurthest",
+					"objectClass": "Enemy1",
+					"sid": 645367433615584,
+					"parameters": {
+						"which": "nearest",
+						"x": "SputnikApple.X",
+						"y": "SputnikApple.Y",
+						"z": "0",
+						"pick-all-tied": false
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 858555634702485,
+					"parameters": {
+						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
+						"comparison": 3,
+						"second-value": "1000"
+					}
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "SputnikApple",
+					"sid": 233160840570149
+				}
+			],
+			"actions": [
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 331466185950016,
+					"parameters": {
+						"object-to-create": "sputnikBullet3",
+						"layer": "0",
+						"x": "SputnikApple.X",
+						"y": "SputnikApple.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet3",
+					"sid": 883291854543546,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "angle(sputnikBullet3.X, sputnikBullet3.Y, enemy1.X, enemy1.Y)"
+					}
+				}
+			],
+			"sid": 877454848266900
 		},
 		{
 			"eventType": "block",
@@ -712,6 +884,150 @@
 				}
 			],
 			"sid": 655976538577188
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-collision-with-another-object",
+					"objectClass": "sputnikBullet2",
+					"sid": 764911494394498,
+					"parameters": {
+						"object": "Enemy1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "subtract-from-instvar",
+					"objectClass": "Enemy1",
+					"sid": 534484971844945,
+					"parameters": {
+						"instance-variable": "HP",
+						"value": "1"
+					}
+				},
+				{
+					"id": "destroy",
+					"objectClass": "sputnikBullet2",
+					"sid": 322842945444918
+				},
+				{
+					"id": "add-to-instvar",
+					"objectClass": "Player",
+					"sid": 380787761748603,
+					"parameters": {
+						"instance-variable": "KilledEnemies",
+						"value": "1"
+					}
+				}
+			],
+			"sid": 816898267287406
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-collision-with-another-object",
+					"objectClass": "sputnikBullet3",
+					"sid": 540686478999313,
+					"parameters": {
+						"object": "Enemy1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "subtract-from-instvar",
+					"objectClass": "Enemy1",
+					"sid": 943570884762874,
+					"parameters": {
+						"instance-variable": "HP",
+						"value": "1"
+					}
+				},
+				{
+					"id": "add-to-instvar",
+					"objectClass": "Player",
+					"sid": 417789080980047,
+					"parameters": {
+						"instance-variable": "KilledEnemies",
+						"value": "1"
+					}
+				},
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 944555282834682,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "sputnikBullet3.X",
+						"y": "sputnikBullet3.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 836028327302603,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "90"
+					}
+				},
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 743567241319691,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "sputnikBullet3.X",
+						"y": "sputnikBullet3.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 604507736762273,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "0"
+					}
+				},
+				{
+					"id": "create-object",
+					"objectClass": "System",
+					"sid": 550783789191662,
+					"parameters": {
+						"object-to-create": "sputnikBullet2",
+						"layer": "0",
+						"x": "sputnikBullet3.X",
+						"y": "sputnikBullet3.Y",
+						"create-hierarchy": false,
+						"template-name": "\"\""
+					}
+				},
+				{
+					"id": "set-angle-of-motion",
+					"objectClass": "sputnikBullet2",
+					"sid": 175943359940350,
+					"behaviorType": "Bullet",
+					"parameters": {
+						"angle": "180"
+					}
+				},
+				{
+					"id": "destroy",
+					"objectClass": "sputnikBullet3",
+					"sid": 254020165443229
+				}
+			],
+			"sid": 849767460552907
 		},
 		{
 			"eventType": "block",
@@ -1908,115 +2224,6 @@
 				}
 			],
 			"sid": 374815832935208
-		},
-		{
-			"eventType": "block",
-			"conditions": [
-				{
-					"id": "every-x-seconds",
-					"objectClass": "System",
-					"sid": 163315144916837,
-					"parameters": {
-						"interval-seconds": "2"
-					}
-				},
-				{
-					"id": "is-visible",
-					"objectClass": "SputnikShip",
-					"sid": 577383965785922
-				}
-			],
-			"actions": [
-				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 424612340084946,
-					"parameters": {
-						"object-to-create": "sputnikBullet",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-animation-frame",
-					"objectClass": "sputnikBullet",
-					"sid": 441087426346262,
-					"parameters": {
-						"frame-number": "1"
-					}
-				},
-				{
-					"id": "set-angle",
-					"objectClass": "sputnikBullet",
-					"sid": 623830327846711,
-					"parameters": {
-						"angle": "90"
-					}
-				},
-				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 688818435644716,
-					"parameters": {
-						"object-to-create": "sputnikBullet",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-animation-frame",
-					"objectClass": "sputnikBullet",
-					"sid": 171929958115345,
-					"parameters": {
-						"frame-number": "1"
-					}
-				},
-				{
-					"id": "set-angle",
-					"objectClass": "sputnikBullet",
-					"sid": 374731996375336,
-					"parameters": {
-						"angle": "0"
-					}
-				},
-				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 369108223375396,
-					"parameters": {
-						"object-to-create": "sputnikBullet",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-animation-frame",
-					"objectClass": "sputnikBullet",
-					"sid": 403477229397076,
-					"disabled": true,
-					"parameters": {
-						"frame-number": "1"
-					}
-				},
-				{
-					"id": "set-angle",
-					"objectClass": "sputnikBullet",
-					"sid": 849208214688701,
-					"parameters": {
-						"angle": "180"
-					}
-				}
-			],
-			"sid": 897606934266054
 		}
 	],
 	"sid": 411087049602231

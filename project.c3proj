@@ -177,7 +177,9 @@
 			"RightPrice",
 			"DebugText",
 			"SputnikWitch",
-			"SputnikShip"
+			"SputnikShip",
+			"sputnikBullet2",
+			"sputnikBullet3"
 		],
 		"subfolders": []
 	},
