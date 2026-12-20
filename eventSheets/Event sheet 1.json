@@ -106,15 +106,6 @@
 					}
 				},
 				{
-					"id": "set-instvar-value",
-					"objectClass": "Player",
-					"sid": 663108954599006,
-					"parameters": {
-						"instance-variable": "ShotSpeed",
-						"value": "PlayerData.Get(\"upgrades.\" & PlayerSetupId & \".shootInterval\")"
-					}
-				},
-				{
 					"id": "set-eventvar-value",
 					"objectClass": "System",
 					"sid": 250258597961113,
@@ -224,6 +215,32 @@
 					"id": "set-visible",
 					"objectClass": "PauseBg",
 					"sid": 485197759540299,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-instvar-value",
+					"objectClass": "Player",
+					"sid": 450793294592833,
+					"parameters": {
+						"instance-variable": "ShotSpeed",
+						"value": "GameData.Get(\"relics.8.values.\" & RunData.Get(\"EnergyCapsule\") )"
+					}
+				},
+				{
+					"id": "set-max-speed",
+					"objectClass": "Player",
+					"sid": 413351561519294,
+					"behaviorType": "8Direction",
+					"parameters": {
+						"max-speed": "Player.8Direction.MaxSpeed +  GameData.Get(\"relics.9.values.\" & RunData.Get(\"SteelFeather\") )"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "HealButton",
+					"sid": 730474818763233,
 					"parameters": {
 						"visibility": "invisible"
 					}
@@ -409,6 +426,70 @@
 				}
 			],
 			"sid": 695917871317759
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-start-of-layout",
+					"objectClass": "System",
+					"sid": 516484210256509
+				},
+				{
+					"id": "compare-value",
+					"objectClass": "RunData",
+					"sid": 354678230383989,
+					"parameters": {
+						"key": "\"LifeApple\"",
+						"comparison": 0,
+						"value": "1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-visible",
+					"objectClass": "HealButton",
+					"sid": 902511854599323,
+					"parameters": {
+						"visibility": "visible"
+					}
+				}
+			],
+			"sid": 506390614948359
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-tap-object",
+					"objectClass": "Touch",
+					"sid": 997916410385144,
+					"parameters": {
+						"object": "HealButton"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-visible",
+					"objectClass": "HealButton",
+					"sid": 568622163714075,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-instvar-value",
+					"objectClass": "Player",
+					"sid": 904810168489226,
+					"parameters": {
+						"instance-variable": "HP",
+						"value": "Player.HPMAX"
+					}
+				}
+			],
+			"sid": 108047012627394
 		},
 		{
 			"eventType": "block",
@@ -841,10 +922,10 @@
 				{
 					"id": "subtract-from-instvar",
 					"objectClass": "Enemy1",
-					"sid": 799116230336832,
+					"sid": 505623300078434,
 					"parameters": {
 						"instance-variable": "HP",
-						"value": "1"
+						"value": "GameData.Get(\"relics.5.values.\" & RunData.Get(\"BeastJaw\") )"
 					}
 				},
 				{
@@ -1444,23 +1525,36 @@
 								"        // ==========================================",
 								"        // 4. ВЫБОР ДВУХ РАЗНЫХ РЕЛИКВИЙ",
 								"        // ==========================================",
-								"",
-								"        const relicIndexes = [];",
+								"        const relicIds = [",
+								"    \"LifeApple\",",
+								"    \"LuckyDice\",",
+								"    \"FishTotem\",",
+								"    \"NatureHeart\",",
+								"    \"ForbiddenBook\",",
+								"    \"BeastJaw\",",
+								"    \"PhoenixWing\",",
+								"    \"ThornOrb\",",
+								"    \"EnergyCapsule\",",
+								"    \"SteelFeather\"",
+								"];",
+								"        const avaliableRelicIndexes = [];",
 								"",
 								"        for (let i = 0; i < relicData.length; i++) {",
-								"            relicIndexes.push(i);",
+								"            if (data.get(relicIds[i]) == 0) {",
+								"                avaliableRelicIndexes.push(i);",
+								"    }",
 								"        }",
 								"",
-								"        for (let i = relicIndexes.length - 1; i > 0; i--) {",
+								"        for (let i = avaliableRelicIndexes.length - 1; i > 0; i--) {",
 								"            const j = Math.floor(Math.random() * (i + 1));",
 								"",
-								"            const temp = relicIndexes[i];",
-								"            relicIndexes[i] = relicIndexes[j];",
-								"            relicIndexes[j] = temp;",
+								"            const temp = avaliableRelicIndexes[i];",
+								"            avaliableRelicIndexes[i] = avaliableRelicIndexes[j];",
+								"            avaliableRelicIndexes[j] = temp;",
 								"        }",
 								"",
-								"        const leftIndex = relicIndexes[0];",
-								"        const rightIndex = relicIndexes[1];",
+								"        const leftIndex = avaliableRelicIndexes[0];",
+								"        const rightIndex = avaliableRelicIndexes[1];",
 								"",
 								"        shopManager.instVars.RelicLeftIndex = leftIndex;",
 								"        shopManager.instVars.RelicRightIndex = rightIndex;",

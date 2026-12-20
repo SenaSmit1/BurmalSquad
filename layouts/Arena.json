@@ -1376,6 +1376,40 @@
 			"subLayers": [],
 			"instances": [
 				{
+					"type": "HealButton",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 100,
+					"sid": 152478022066726,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1635,
+						"y": 860,
+						"width": 131.8007153676662,
+						"height": 138.39075113604954,
+						"originX": 0.5363636363636364,
+						"originY": 0.5108225108225108,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
+					}
+				},
+				{
 					"type": "HP_BG",
 					"properties": {
 						"initially-visible": true,
@@ -1393,11 +1427,11 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 158,
+						"x": 41,
 						"y": 100,
-						"width": 237,
-						"height": 57.5,
-						"originX": 0.5,
+						"width": 249.5,
+						"height": 38,
+						"originX": 0,
 						"originY": 0.5,
 						"color": [
 							1,
@@ -1460,8 +1494,8 @@
 					"world": {
 						"x": 41,
 						"y": 100,
-						"width": 237,
-						"height": 57.5,
+						"width": 249.5,
+						"height": 38,
 						"originX": 0,
 						"originY": 0.4956521739130435,
 						"color": [
@@ -2360,8 +2394,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 918,
-						"y": 560,
+						"x": 921,
+						"y": 840,
 						"width": 2141,
 						"height": 1158,
 						"originX": 0.5,
@@ -2698,7 +2732,7 @@
 						"font": "Arial",
 						"size": 20,
 						"line-height": 0,
-						"bold": false,
+						"bold": true,
 						"italic": false,
 						"color": [
 							0,
@@ -2724,9 +2758,9 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 45.26492881774902,
-						"y": 71.72549017128927,
-						"width": 226.9156217397197,
+						"x": 27.08155632019043,
+						"y": 73.82357366738302,
+						"width": 98.93207930978915,
 						"height": 55.93522686801398,
 						"originX": 0,
 						"originY": 0,
