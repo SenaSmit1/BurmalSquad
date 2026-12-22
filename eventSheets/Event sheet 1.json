@@ -231,10 +231,10 @@
 				{
 					"id": "set-max-speed",
 					"objectClass": "Player",
-					"sid": 413351561519294,
+					"sid": 356603989650241,
 					"behaviorType": "8Direction",
 					"parameters": {
-						"max-speed": "Player.8Direction.MaxSpeed +  GameData.Get(\"relics.9.values.\" & RunData.Get(\"SteelFeather\") )"
+						"max-speed": "Player.8Direction.MaxSpeed +  GameData.Get(\"relics.9.values.\" & RunData.Get(\"PhoenixWing\") )"
 					}
 				},
 				{
@@ -243,6 +243,14 @@
 					"sid": 730474818763233,
 					"parameters": {
 						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-animation-frame",
+					"objectClass": "MoneyIcon",
+					"sid": 927305442904530,
+					"parameters": {
+						"frame-number": "GameData.Get(\"relics.4.frames.\" & RunData.Get(\"ForbiddenBook\"))"
 					}
 				}
 			],
@@ -330,7 +338,7 @@
 				},
 				{
 					"id": "set-text",
-					"objectClass": "Text2",
+					"objectClass": "MoneyCounter",
 					"sid": 811094206004933,
 					"parameters": {
 						"text": "GlobalCoins"
@@ -664,10 +672,10 @@
 				{
 					"id": "add-to-eventvar",
 					"objectClass": "System",
-					"sid": 874749312510707,
+					"sid": 865053658705523,
 					"parameters": {
 						"variable": "GlobalCoins",
-						"value": "1"
+						"value": "1 * GameData.Get(\"relics.4.values.\" & RunData.Get(\"ForbiddenBook\"))"
 					}
 				},
 				{

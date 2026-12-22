@@ -135,7 +135,7 @@
 			"MenuBg",
 			"StartBtn",
 			"Coin",
-			"Text2",
+			"MoneyCounter",
 			"GameLoader",
 			"GameData",
 			"NextWaveButton",
@@ -182,7 +182,9 @@
 			"sputnikBullet3",
 			"PauseBg",
 			"PauseRelicIcon",
-			"HealButton"
+			"HealButton",
+			"TooltipBG",
+			"TooltipText"
 		],
 		"subfolders": []
 	},

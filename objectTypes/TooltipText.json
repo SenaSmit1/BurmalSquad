@@ -1,7 +1,7 @@
 {
-	"name": "Text2",
+	"name": "TooltipText",
 	"plugin-id": "Text",
-	"sid": 723849212162226,
+	"sid": 151009557204405,
 	"isGlobal": false,
 	"editorNewInstanceIsReplica": true,
 	"instanceVariables": [],

@@ -1393,10 +1393,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1635,
-						"y": 860,
-						"width": 131.8007153676662,
-						"height": 138.39075113604954,
+						"x": 1612.0135276044516,
+						"y": 877.1929087721378,
+						"width": 183.60145779332996,
+						"height": 150.572624116223,
 						"originX": 0.5363636363636364,
 						"originY": 0.5108225108225108,
 						"color": [
@@ -1584,7 +1584,7 @@
 						"initially-visible": true,
 						"initial-animation": "Animation 1",
 						"initial-frame": 0,
-						"enable-collisions": true,
+						"enable-collisions": false,
 						"live-preview": false
 					},
 					"uid": 20,
@@ -1627,12 +1627,12 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1753,
-						"y": 98,
-						"width": 80.67751944375671,
-						"height": 80.67751944375671,
-						"originX": 0.5,
-						"originY": 0.5,
+						"x": 1731.76904296875,
+						"y": 32.924156188964844,
+						"width": 50.42344965234794,
+						"height": 49.32043669120283,
+						"originX": 0.003125,
+						"originY": 0.003194888178913738,
 						"color": [
 							1,
 							1,
@@ -2009,14 +2009,14 @@
 					}
 				},
 				{
-					"type": "Text2",
+					"type": "MoneyCounter",
 					"properties": {
 						"text": "0",
 						"enable-bbcode": false,
 						"font": "Arial",
 						"size": 24,
 						"line-height": 0,
-						"bold": false,
+						"bold": true,
 						"italic": false,
 						"color": [
 							0,
@@ -2073,8 +2073,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 1799.6044921875,
-						"y": 84.91485595703125,
+						"x": 1801.4124755859375,
+						"y": 44.930179595947266,
 						"width": 62.71576567544935,
 						"height": 30,
 						"originX": 0,
@@ -2394,8 +2394,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 921,
-						"y": 840,
+						"x": 908,
+						"y": 529,
 						"width": 2141,
 						"height": 1158,
 						"originX": 0.5,
@@ -2455,8 +2455,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": -3,
-						"y": 1,
+						"x": 12,
+						"y": -26,
 						"width": 1904,
 						"height": 1097,
 						"originX": 0,
@@ -2708,8 +2708,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": -586,
-						"y": 1234,
+						"x": -508,
+						"y": 1241,
 						"width": 250,
 						"height": 250,
 						"originX": 0.5,
@@ -5260,6 +5260,90 @@
 						],
 						"z": 0,
 						"angle": 0.0007078648702210089
+					}
+				},
+				{
+					"type": "TooltipBG",
+					"properties": {
+						"initially-visible": true,
+						"initial-animation": "Animation 1",
+						"initial-frame": 0,
+						"enable-collisions": true,
+						"live-preview": false
+					},
+					"uid": 101,
+					"sid": 737187024542854,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 819,
+						"y": -162,
+						"width": 329.50989059510795,
+						"height": 146.0593486680443,
+						"originX": 0.5,
+						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
+					}
+				},
+				{
+					"type": "TooltipText",
+					"properties": {
+						"text": "Text",
+						"enable-bbcode": true,
+						"font": "Arial",
+						"size": 12,
+						"line-height": 0,
+						"bold": false,
+						"italic": false,
+						"color": [
+							0,
+							0,
+							0,
+							1
+						],
+						"horizontal-alignment": "left",
+						"vertical-alignment": "top",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 102,
+					"sid": 339329722991693,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 722,
+						"y": -171,
+						"width": 200,
+						"height": 30,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
 					}
 				}
 			],
