@@ -184,7 +184,8 @@
 			"PauseRelicIcon",
 			"HealButton",
 			"TooltipBG",
-			"TooltipText"
+			"TooltipText",
+			"CursePulse"
 		],
 		"subfolders": []
 	},

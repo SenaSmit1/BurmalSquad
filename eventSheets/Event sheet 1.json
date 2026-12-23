@@ -286,6 +286,9 @@
 						"",
 						"    for (const sprite of instances) {",
 						"        sprite.isVisible = value >= 1;",
+						"        if (value >= 1 && name !== \"SputnikApple\") {",
+						"            sprite.setAnimation(value >= 2 ? \"2\" : \"1\");",
+						"        }",
 						"    }",
 						"}"
 					]
@@ -431,6 +434,106 @@
 					"parameters": {
 						"frame-number": "(Enemy1.X < Player.X) ? 1 : 0"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Shop tooltips: descriptions from GameData (no new event blocks).",
+						"{",
+						"    const bg = runtime.objects.TooltipBG.getFirstInstance();",
+						"    const txt = runtime.objects.TooltipText.getFirstInstance();",
+						"    if (bg && txt) {",
+						"        let description = \"\";",
+						"        let slot = null;",
+						"        const next = runtime.objects.NextWaveButton.getFirstInstance();",
+						"        const pause = runtime.objects.PauseBg.getFirstInstance();",
+						"        if (next && next.isVisible && !(pause && pause.isVisible)) {",
+						"            const manager = runtime.objects.ShopManager.getFirstInstance();",
+						"            const game = runtime.objects.GameData.getFirstInstance();",
+						"            const run = runtime.objects.RunData.getFirstInstance();",
+						"            const [mx, my] = runtime.mouse.getMousePosition(\"HUD\");",
+						"            const hit = s => s && s.isVisible && Math.abs(mx-s.x) <= Math.abs(s.width)/2 && Math.abs(my-s.y) <= Math.abs(s.height)/2;",
+						"            const data = game.getJsonDataCopy();",
+						"            const shop = runtime.objects.ShopSlot.getFirstInstance();",
+						"            if (hit(shop) && manager) {",
+						"                const item = data.sputniki[manager.instVars.CompanionIndex];",
+						"                if (item) {",
+						"                    const level = Math.min(2, Math.max(1, Number(run.getDataMap().get(item.id) || 0) + 1));",
+						"                    description = item.levels?.[level]?.description || \"\";",
+						"                    slot = shop;",
+						"                }",
+						"            }",
+						"            if (!slot) {",
+						"                const slots = runtime.objects.RelicSlot.getAllInstances().sort((a,b) => a.x-b.x);",
+						"                const buttons = runtime.objects.RelicBuyButton.getAllInstances().sort((a,b) => a.x-b.x);",
+						"                for (let i=0; i<slots.length; i++) {",
+						"                    if (!hit(slots[i]) || !buttons[i]) continue;",
+						"                    const item = data.relics.find(r => r.id === buttons[i].instVars.itemId);",
+						"                    if (item) { description = item.description || \"\"; slot = slots[i]; }",
+						"                    break;",
+						"                }",
+						"            }",
+						"        }",
+						"        if (slot && description) {",
+						"            // Fixed HUD panel above the shop icons, with padding.",
+						"            bg.x = slot.x; bg.y = 355;",
+						"            bg.width = 330; bg.height = 146;",
+						"            txt.x = bg.x - 150; txt.y = bg.y - 62;",
+						"            txt.width = 300; txt.height = 124;",
+						"            txt.text = String(description);",
+						"            bg.isVisible = true; txt.isVisible = true;",
+						"            bg.moveToTop(); txt.moveToTop();",
+						"        } else {",
+						"            bg.isVisible = false; txt.isVisible = false;",
+						"        }",
+						"    }",
+						"}"
+					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Witch curse: damage first, visual effect second.",
+						"{",
+						"  const dt = runtime.dt;",
+						"  for (const fx of runtime.objects.CursePulse.getAllInstances()) {",
+						"    fx.instVars.Life -= dt;",
+						"    if (fx.instVars.Life <= 0) { fx.destroy(); continue; }",
+						"    fx.opacity = Math.min(1, fx.instVars.Life * 2);",
+						"  }",
+						"  const run = runtime.objects.RunData.getFirstInstance();",
+						"  if (run) {",
+						"    const level = Number(run.getDataMap().get(\"witch\") || 0);",
+						"    if (level > 0) {",
+						"      const radius = level >= 2 ? 170 : 125;",
+						"      const interval = level >= 2 ? 3 : 5;",
+						"      const damage = level >= 2 ? 3 : 2;",
+						"      for (const witch of runtime.objects.SputnikWitch.getAllInstances()) {",
+						"        if (!witch.isVisible) continue;",
+						"        witch.instVars.WitchCooldown = Math.max(0, Number(witch.instVars.WitchCooldown || 0) - dt);",
+						"        if (witch.instVars.WitchCooldown > 0) continue;",
+						"        const enemies = runtime.objects.Enemy1.getAllInstances();",
+						"        if (!enemies.length) continue;",
+						"        witch.instVars.WitchCooldown = interval;",
+						"        for (const enemy of enemies) {",
+						"          if (Math.hypot(enemy.x - witch.x, enemy.y - witch.y) <= radius) {",
+						"            enemy.instVars.HP -= damage;",
+						"          }",
+						"        }",
+						"        // createInstance expects a layer name or index, not an ILayer.",
+						"        try {",
+						"          const fx = runtime.objects.CursePulse.createInstance(witch.layer.name, witch.x, witch.y);",
+						"          fx.width = radius * 2; fx.height = radius * 2;",
+						"          fx.instVars.Life = 1; fx.isVisible = true; fx.opacity = 1;",
+						"          fx.moveAdjacentToInstance(witch, false);",
+						"        } catch (error) { console.error(\"Witch curse visual:\", error); }",
+						"      }",
+						"    }",
+						"  }",
+						"}"
+					]
 				}
 			],
 			"sid": 695917871317759
@@ -712,11 +815,11 @@
 				{
 					"id": "compare-two-values",
 					"objectClass": "System",
-					"sid": 665848952782326,
+					"sid": 957285535327225,
 					"parameters": {
 						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
 						"comparison": 3,
-						"second-value": "700"
+						"second-value": "600"
 					}
 				}
 			],
@@ -791,11 +894,11 @@
 				{
 					"id": "compare-two-values",
 					"objectClass": "System",
-					"sid": 736338927438386,
+					"sid": 894548853490683,
 					"parameters": {
 						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
 						"comparison": 3,
-						"second-value": "700"
+						"second-value": "300"
 					}
 				},
 				{
@@ -875,11 +978,11 @@
 				{
 					"id": "compare-two-values",
 					"objectClass": "System",
-					"sid": 858555634702485,
+					"sid": 923281293527090,
 					"parameters": {
 						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
 						"comparison": 3,
-						"second-value": "1000"
+						"second-value": "1200"
 					}
 				},
 				{
@@ -1687,6 +1790,28 @@
 								"instance-variable": "itemId",
 								"value": "GameData.Get(\"sputniki.\" & ShopManager.CompanionIndex & \".id\")"
 							}
+						},
+						{
+							"type": "script",
+							"language": "javascript",
+							"script": [
+								"// Select the preview for the next purchase. Keep the existing price and purchase guard.",
+								"{",
+								" const m = runtime.objects.ShopManager.getFirstInstance();",
+								" const g = runtime.objects.GameData.getFirstInstance();",
+								" const r = runtime.objects.RunData.getFirstInstance();",
+								" const slot = runtime.objects.ShopSlot.getFirstInstance();",
+								" const btn = runtime.objects.BuyButton.getFirstInstance();",
+								" const label = runtime.objects.SputnikPrice.getFirstInstance();",
+								" const i = m.instVars.CompanionIndex;",
+								" const item = g.getJsonDataCopy().sputniki[i];",
+								" if (item && slot && btn && label) {",
+								"   const owned = Number(r.getDataMap().get(item.id) || 0);",
+								"   slot.animationFrame = Number(item.iconFrame) + (owned >= 1 ? 5 : 0);",
+								"   label.text = owned >= 1 ? \"Улучшить: \" + btn.instVars.price : String(btn.instVars.price);",
+								" }",
+								"}"
+							]
 						}
 					],
 					"sid": 357724796202456

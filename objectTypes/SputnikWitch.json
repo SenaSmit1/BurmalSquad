@@ -4,7 +4,15 @@
 	"sid": 315134394701452,
 	"isGlobal": false,
 	"editorNewInstanceIsReplica": true,
-	"instanceVariables": [],
+	"instanceVariables": [
+		{
+			"name": "WitchCooldown",
+			"type": "number",
+			"desc": "Таймер периодического проклятия",
+			"show": false,
+			"sid": 734821906341027
+		}
+	],
 	"behaviorTypes": [],
 	"effectTypes": [],
 	"animations": {
@@ -51,7 +59,56 @@
 					}
 				],
 				"sid": 788558592652503,
-				"name": "Animation 1",
+				"name": "1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			},
+			{
+				"frames": [
+					{
+						"width": 133,
+						"height": 145,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 323681,
+						"collisionPoly": {
+							"points": [
+								0.7819548872180451,
+								0.006896551724137931,
+								0.8270676691729323,
+								0.006896551724137931,
+								0.8796992481203008,
+								0.07586206896551724,
+								0.9924812030075187,
+								0.6275862068965518,
+								0.9924812030075187,
+								0.6689655172413793,
+								0.8345864661654135,
+								0.9586206896551724,
+								0.7593984962406015,
+								0.9793103448275862,
+								0.08270676691729323,
+								0.9724137931034482,
+								0.007518796992481203,
+								0.696551724137931,
+								0.06766917293233082,
+								0.1793103448275862
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 246089706490719,
+				"name": "2",
 				"isLooping": false,
 				"isPingPong": false,
 				"repeatCount": 1,

@@ -1275,7 +1275,7 @@
 					"type": "SputnikShip",
 					"properties": {
 						"initially-visible": true,
-						"initial-animation": "Animation 1",
+						"initial-animation": "1",
 						"initial-frame": 0,
 						"enable-collisions": true,
 						"live-preview": false
@@ -1309,7 +1309,7 @@
 					"type": "SputnikWitch",
 					"properties": {
 						"initially-visible": true,
-						"initial-animation": "Animation 1",
+						"initial-animation": "1",
 						"initial-frame": 0,
 						"enable-collisions": true,
 						"live-preview": false
@@ -1317,7 +1317,9 @@
 					"uid": 83,
 					"sid": 220120596210690,
 					"tags": "",
-					"instanceVariables": {},
+					"instanceVariables": {
+						"WitchCooldown": 0
+					},
 					"behaviors": {},
 					"materialSurfaceType": "smooth",
 					"showing": true,
@@ -1428,9 +1430,9 @@
 					"locked": false,
 					"world": {
 						"x": 41,
-						"y": 100,
-						"width": 249.5,
-						"height": 38,
+						"y": 105.89247795058697,
+						"width": 326.8775394037604,
+						"height": 49.78495590117394,
 						"originX": 0,
 						"originY": 0.5,
 						"color": [
@@ -1493,9 +1495,9 @@
 					"locked": false,
 					"world": {
 						"x": 41,
-						"y": 100,
-						"width": 249.5,
-						"height": 38,
+						"y": 105.84123901188622,
+						"width": 326.8775394037604,
+						"height": 49.78495590117394,
 						"originX": 0,
 						"originY": 0.4956521739130435,
 						"color": [
@@ -2394,8 +2396,8 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 908,
-						"y": 529,
+						"x": 855,
+						"y": 532,
 						"width": 2141,
 						"height": 1158,
 						"originX": 0.5,
@@ -2730,7 +2732,7 @@
 						"text": "5/5",
 						"enable-bbcode": true,
 						"font": "Arial",
-						"size": 20,
+						"size": 29,
 						"line-height": 0,
 						"bold": true,
 						"italic": false,
@@ -2758,10 +2760,10 @@
 					"showing": true,
 					"locked": false,
 					"world": {
-						"x": 27.08155632019043,
-						"y": 73.82357366738302,
-						"width": 98.93207930978915,
-						"height": 55.93522686801398,
+						"x": 29.17731285095215,
+						"y": 74.8714710062502,
+						"width": 124.70350147285774,
+						"height": 70.50613607622637,
 						"originX": 0,
 						"originY": 0,
 						"color": [
