@@ -1,0 +1,82 @@
+{
+	"name": "Boss",
+	"plugin-id": "Sprite",
+	"sid": 669906954389215,
+	"isGlobal": false,
+	"editorNewInstanceIsReplica": true,
+	"instanceVariables": [
+		{
+			"name": "HP",
+			"type": "number",
+			"desc": "",
+			"show": true,
+			"sid": 732206041585881
+		}
+	],
+	"behaviorTypes": [
+		{
+			"behaviorId": "Bullet",
+			"name": "Пуля",
+			"sid": 216654042650899
+		}
+	],
+	"effectTypes": [],
+	"animations": {
+		"items": [
+			{
+				"frames": [
+					{
+						"width": 648,
+						"height": 558,
+						"originX": 0.5,
+						"originY": 0.5,
+						"originalSource": "",
+						"exportFormat": "lossless",
+						"exportQuality": 0.8,
+						"fileType": "image/png",
+						"imageSpriteId": 2604085,
+						"collisionPoly": {
+							"points": [
+								0.7021604938271605,
+								0.012544802867383513,
+								0.8009259259259259,
+								0.10752688172043011,
+								1,
+								0.5806451612903226,
+								0.9737654320987654,
+								0.7311827956989247,
+								0.9398148148148148,
+								0.7939068100358423,
+								0.7021604938271605,
+								0.9910394265232975,
+								0.21450617283950618,
+								0.996415770609319,
+								0.029320987654320986,
+								0.9050179211469535,
+								0.0030864197530864196,
+								0.8566308243727598,
+								0,
+								0.7114695340501792,
+								0.043209876543209874,
+								0.3655913978494624,
+								0.1388888888888889,
+								0.12544802867383512
+							]
+						},
+						"useCollisionPoly": true,
+						"duration": 1,
+						"tag": ""
+					}
+				],
+				"sid": 607281043595254,
+				"name": "Animation 1",
+				"isLooping": false,
+				"isPingPong": false,
+				"repeatCount": 1,
+				"repeatTo": 0,
+				"speed": 5
+			}
+		],
+		"subfolders": []
+	}
+}
