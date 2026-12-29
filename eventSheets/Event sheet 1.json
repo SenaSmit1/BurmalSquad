@@ -15,7 +15,7 @@
 			"eventType": "variable",
 			"name": "GlobalCoins",
 			"type": "number",
-			"initialValue": "100",
+			"initialValue": "0",
 			"comment": "",
 			"isStatic": false,
 			"isConstant": false,
@@ -234,16 +234,7 @@
 					"sid": 450793294592833,
 					"parameters": {
 						"instance-variable": "ShotSpeed",
-						"value": "GameData.Get(\"relics.8.values.\" & RunData.Get(\"EnergyCapsule\") )"
-					}
-				},
-				{
-					"id": "set-max-speed",
-					"objectClass": "Player",
-					"sid": 356603989650241,
-					"behaviorType": "8Direction",
-					"parameters": {
-						"max-speed": "Player.8Direction.MaxSpeed +  GameData.Get(\"relics.9.values.\" & RunData.Get(\"PhoenixWing\") )"
+						"value": "RunData.Get(\"EnergyCapsule\") > 0 ? 0.8 : 1"
 					}
 				},
 				{
@@ -280,6 +271,7 @@
 					"language": "javascript",
 					"script": [
 						"const dict = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"for (const key of [\"zhuzhik\",\"zaika\",\"apple\",\"ship\"]) dict.set(\"companionCooldown_\"+key,0);",
 						"",
 						"const companions = [",
 						"    [\"zhuzhik\", \"SputnikZhuzhik\"],",
@@ -329,7 +321,7 @@
 					"sid": 210567514456529,
 					"behaviorType": "Bullet",
 					"parameters": {
-						"angle": "angle(Enemy1.X, Enemy1.Y, Player.X, Player.Y)"
+						"angle": "Enemy1.Type = 4 ? Enemy1.Bullet.AngleOfMotion : angle(Enemy1.X, Enemy1.Y, Player.X, Player.Y)"
 					}
 				},
 				{
@@ -361,7 +353,7 @@
 					"objectClass": "SputnikZhuzhik",
 					"sid": 651302200547881,
 					"parameters": {
-						"x": "lerp(SputnikZhuzhik.X, Player.X + 50, 0.1)"
+						"x": "lerp(SputnikZhuzhik.X, Player.X + 0, 0.15)"
 					}
 				},
 				{
@@ -369,7 +361,7 @@
 					"objectClass": "SputnikZhuzhik",
 					"sid": 535946944989384,
 					"parameters": {
-						"y": "lerp(SputnikZhuzhik.Y, Player.Y + 65, 0.15)"
+						"y": "lerp(SputnikZhuzhik.Y, Player.Y + 85, 0.15)"
 					}
 				},
 				{
@@ -377,7 +369,7 @@
 					"objectClass": "SputnikBunny",
 					"sid": 594440313139475,
 					"parameters": {
-						"x": "lerp(SputnikBunny.X, Player.X - 60, 0.15)"
+						"x": "lerp(SputnikBunny.X, Player.X - 81, 0.15)"
 					}
 				},
 				{
@@ -385,7 +377,7 @@
 					"objectClass": "SputnikBunny",
 					"sid": 511692178949278,
 					"parameters": {
-						"y": "lerp(SputnikBunny.Y, Player.Y + 50, 0.25)"
+						"y": "lerp(SputnikBunny.Y, Player.Y + 26, 0.15)"
 					}
 				},
 				{
@@ -393,7 +385,7 @@
 					"objectClass": "SputnikApple",
 					"sid": 324203318845033,
 					"parameters": {
-						"x": "lerp(SputnikApple.X, Player.X - 50, 0.09)"
+						"x": "lerp(SputnikApple.X, Player.X - 50, 0.15)"
 					}
 				},
 				{
@@ -401,7 +393,7 @@
 					"objectClass": "SputnikApple",
 					"sid": 587786317294950,
 					"parameters": {
-						"y": "lerp(SputnikApple.Y, Player.Y - 50, 1.7)"
+						"y": "lerp(SputnikApple.Y, Player.Y - 69, 0.15)"
 					}
 				},
 				{
@@ -409,7 +401,7 @@
 					"objectClass": "SputnikWitch",
 					"sid": 954605573658269,
 					"parameters": {
-						"x": "lerp(SputnikWitch.X, Player.X + 80, 0.15)"
+						"x": "lerp(SputnikWitch.X, Player.X + 50, 0.15)"
 					}
 				},
 				{
@@ -417,7 +409,7 @@
 					"objectClass": "SputnikWitch",
 					"sid": 822700406223753,
 					"parameters": {
-						"y": "lerp(SputnikWitch.Y, Player.Y - 80, 0.15)"
+						"y": "lerp(SputnikWitch.Y, Player.Y - 69, 0.15)"
 					}
 				},
 				{
@@ -425,7 +417,7 @@
 					"objectClass": "SputnikShip",
 					"sid": 396613900024186,
 					"parameters": {
-						"x": "lerp(SputnikShip.X, Player.X - 80, 0.15)"
+						"x": "lerp(SputnikShip.X, Player.X + 81, 0.15)"
 					}
 				},
 				{
@@ -433,7 +425,7 @@
 					"objectClass": "SputnikShip",
 					"sid": 998650145850857,
 					"parameters": {
-						"y": "lerp(SputnikWitch.Y, Player.Y - 80, 0.15)"
+						"y": "lerp(SputnikShip.Y, Player.Y + 26, 0.15)"
 					}
 				},
 				{
@@ -543,6 +535,40 @@
 						"  }",
 						"}"
 					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Boss HP progress and periodic aimed shots; Type 4 is a hostile projectile.",
+						"{",
+						" const v=runtime.globalVars, p=runtime.objects.Player.getFirstInstance();",
+						" if(p && v.CurrentWave===6){",
+						"   const w=runtime.objects.GameData.getFirstInstance().getJsonDataCopy().waves[6];",
+						"   const enemies=runtime.objects.Enemy1.getAllInstances();",
+						"   const boss=enemies.find(x=>x.instVars.Type===2);",
+						"   const bar=runtime.objects.WaveLine.getFirstInstance(), back=runtime.objects.WaweLineBack.getFirstInstance();",
+						"   if(boss && bar && back) bar.width=back.width*Math.max(0,Math.min(1,1-boss.instVars.HP/w.boss.hp));",
+						"   if(boss && runtime.dt>0 && v.IsPaused===0){",
+						"     boss._shotCooldown=(boss._shotCooldown===undefined?w.boss.shotInterval:boss._shotCooldown)-runtime.dt;",
+						"     if(boss._shotCooldown<=0){",
+						"       boss._shotCooldown=w.boss.shotInterval;",
+						"       const shot=runtime.objects.Enemy1.createInstance(0,boss.x,boss.y);",
+						"       shot.instVars.Type=4; shot.instVars.HP=1;",
+						"       shot.setAnimation(\"Default\"); shot.width=24; shot.height=34;",
+						"       shot.behaviors.Bullet.speed=w.boss.projectileSpeed;",
+						"       shot.behaviors.Bullet.angleOfMotion=Math.atan2(p.y-boss.y,p.x-boss.x);",
+						"       shot._life=w.boss.projectileLifetime;",
+						"     }",
+						"   }",
+						"   for(const s of enemies){",
+						"     if(s.instVars.Type!==4) continue;",
+						"     s._life=(s._life===undefined?w.boss.projectileLifetime:s._life)-runtime.dt;",
+						"     if(s._life<=0) s.destroy();",
+						"   }",
+						" }",
+						"}"
+					]
 				}
 			],
 			"sid": 695917871317759
@@ -630,8 +656,20 @@
 					"sid": 321043081856295,
 					"parameters": {
 						"instance-variable": "HP",
-						"value": "1"
+						"value": "RunData.Get(\"ThornOrb\") > 0 ? (random(1) < 0.5 ? 0 : 1) : 1"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Phoenix Wing: one revival per purchase, at 65% maximum HP.",
+						"{ const p=runtime.objects.Player.getFirstInstance(), r=runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"  if(p && p.instVars.HP<=0 && Number(r.get(\"PhoenixWing\")||0)>0 && !r.get(\"phoenixUsed\")) {",
+						"    r.set(\"phoenixUsed\",1); p.instVars.HP=Math.max(1,Math.ceil(p.instVars.HPMAX*0.65));",
+						"  }",
+						"}"
+					]
 				}
 			],
 			"sid": 960217677433080,
@@ -647,6 +685,16 @@
 								"instance-variable": "Type",
 								"comparison": 1,
 								"value": "2"
+							}
+						},
+						{
+							"id": "compare-instance-variable",
+							"objectClass": "Enemy1",
+							"sid": 900000000000107,
+							"parameters": {
+								"instance-variable": "Type",
+								"comparison": 1,
+								"value": "3"
 							}
 						}
 					],
@@ -665,38 +713,35 @@
 			"eventType": "block",
 			"conditions": [
 				{
+					"id": "every-tick",
+					"objectClass": "System",
+					"sid": 618106220222731
+				},
+				{
 					"id": "is-visible",
 					"objectClass": "SputnikBunny",
 					"sid": 948110968421825
-				},
-				{
-					"id": "every-x-seconds",
-					"objectClass": "System",
-					"sid": 618106220222731,
-					"parameters": {
-						"interval-seconds": "10"
-					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 454381621473689,
-					"parameters": {
-						"first-value": "Player.HP",
-						"comparison": 2,
-						"second-value": "Player.HPMAX"
-					}
 				}
 			],
 			"actions": [
 				{
-					"id": "add-to-instvar",
-					"objectClass": "Player",
-					"sid": 751494406898151,
-					"parameters": {
-						"instance-variable": "HP",
-						"value": "1"
-					}
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"{",
+						"const r=runtime.objects.RunData.getFirstInstance();",
+						"const p=runtime.objects.Player.getFirstInstance();",
+						"const level=Number(r.getDataMap().get(\"zaika\")||0);",
+						"const key=\"companionCooldown_zaika\";",
+						"if(level>0 && p && runtime.dt>0){",
+						" let t=Number(r.getDataMap().get(key)||0)-runtime.dt;",
+						" if(t<=0){ t=level>=2?5:10;",
+						" p.instVars.HP=Math.min(p.instVars.HPMAX,p.instVars.HP+1);",
+						" }",
+						" r.getDataMap().set(key,Math.max(0,t));",
+						"}",
+						"}"
+					]
 				}
 			],
 			"sid": 849269798212666
@@ -705,12 +750,9 @@
 			"eventType": "block",
 			"conditions": [
 				{
-					"id": "every-x-seconds",
+					"id": "every-tick",
 					"objectClass": "System",
-					"sid": 973957779144825,
-					"parameters": {
-						"interval-seconds": "5"
-					}
+					"sid": 973957779144825
 				},
 				{
 					"id": "is-visible",
@@ -720,70 +762,24 @@
 			],
 			"actions": [
 				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 268280622353728,
-					"parameters": {
-						"object-to-create": "sputnikBullet2",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-angle-of-motion",
-					"objectClass": "sputnikBullet2",
-					"sid": 840497053438262,
-					"behaviorType": "Bullet",
-					"parameters": {
-						"angle": "90"
-					}
-				},
-				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 223426155759893,
-					"parameters": {
-						"object-to-create": "sputnikBullet2",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-angle-of-motion",
-					"objectClass": "sputnikBullet2",
-					"sid": 714472055197236,
-					"behaviorType": "Bullet",
-					"parameters": {
-						"angle": "0"
-					}
-				},
-				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 654392059112730,
-					"parameters": {
-						"object-to-create": "sputnikBullet2",
-						"layer": "0",
-						"x": "SputnikShip.X",
-						"y": "SputnikShip.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-angle-of-motion",
-					"objectClass": "sputnikBullet2",
-					"sid": 454167129504995,
-					"behaviorType": "Bullet",
-					"parameters": {
-						"angle": "180"
-					}
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"{",
+						"const r=runtime.objects.RunData.getFirstInstance();",
+						"const p=runtime.objects.Player.getFirstInstance();",
+						"const level=Number(r.getDataMap().get(\"ship\")||0);",
+						"const key=\"companionCooldown_ship\";",
+						"if(level>0 && p && runtime.dt>0){",
+						" let t=Number(r.getDataMap().get(key)||0)-runtime.dt;",
+						" if(t<=0){ t=level>=2?3:5;",
+						" const s=runtime.objects.SputnikShip.getFirstInstance();",
+						" for(const a of [0,90,180,270]){ const b=runtime.objects.sputnikBullet2.createInstance(s.layer.name,s.x,s.y); b.behaviors.Bullet.angleOfMotion=a*Math.PI/180; }",
+						" }",
+						" r.getDataMap().set(key,Math.max(0,t));",
+						"}",
+						"}"
+					]
 				}
 			],
 			"sid": 411640350832718
@@ -807,8 +803,23 @@
 					"sid": 865053658705523,
 					"parameters": {
 						"variable": "GlobalCoins",
-						"value": "1 * GameData.Get(\"relics.4.values.\" & RunData.Get(\"ForbiddenBook\"))"
+						"value": "1"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Fish Totem: 1.5x coins, carry half coins between pickups.",
+						"{ const r=runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"  if(Number(r.get(\"FishTotem\")||0)>0) {",
+						"    const half=Number(r.get(\"fishHalfCoin\")||0)+0.5;",
+						"    if(half>=1) { runtime.globalVars.GlobalCoins+=1; r.set(\"fishHalfCoin\",half-1); }",
+						"    else r.set(\"fishHalfCoin\",half);",
+						"  }",
+						"  if(Number(r.get(\"LuckyDice\")||0)>0 && Math.random()<0.25) runtime.globalVars.GlobalCoins+=1;",
+						"}"
+					]
 				},
 				{
 					"id": "destroy",
@@ -891,44 +902,9 @@
 			"eventType": "block",
 			"conditions": [
 				{
-					"id": "every-x-seconds",
+					"id": "every-tick",
 					"objectClass": "System",
-					"sid": 838273377055665,
-					"parameters": {
-						"interval-seconds": "2"
-					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 252202812949912,
-					"parameters": {
-						"first-value": "Enemy1.Targeted",
-						"comparison": 0,
-						"second-value": "0"
-					}
-				},
-				{
-					"id": "pick-nearestfurthest",
-					"objectClass": "Enemy1",
-					"sid": 544365596495958,
-					"parameters": {
-						"which": "nearest",
-						"x": "Player.X",
-						"y": "Player.Y",
-						"z": "0",
-						"pick-all-tied": false
-					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 894548853490683,
-					"parameters": {
-						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
-						"comparison": 3,
-						"second-value": "300"
-					}
+					"sid": 838273377055665
 				},
 				{
 					"id": "is-visible",
@@ -938,35 +914,28 @@
 			],
 			"actions": [
 				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 555949299921988,
-					"parameters": {
-						"object-to-create": "sputnikBullet",
-						"layer": "0",
-						"x": "SputnikZhuzhik.X",
-						"y": "SputnikZhuzhik.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-angle-of-motion",
-					"objectClass": "sputnikBullet",
-					"sid": 655438699438316,
-					"behaviorType": "Bullet",
-					"parameters": {
-						"angle": "angle(SputnikBullet.X, SputnikBullet.Y, enemy1.X, enemy1.Y)"
-					}
-				},
-				{
-					"id": "set-boolean-instvar",
-					"objectClass": "Enemy1",
-					"sid": 982253602987131,
-					"parameters": {
-						"instance-variable": "Targeted",
-						"value": "true"
-					}
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"{",
+						"const r=runtime.objects.RunData.getFirstInstance();",
+						"const p=runtime.objects.Player.getFirstInstance();",
+						"const level=Number(r.getDataMap().get(\"zhuzhik\")||0);",
+						"const key=\"companionCooldown_zhuzhik\";",
+						"if(level>0 && p && runtime.dt>0){",
+						" let t=Number(r.getDataMap().get(key)||0)-runtime.dt;",
+						" if(t<=0){ t=level>=2?1:2;",
+						" const s=runtime.objects.SputnikZhuzhik.getFirstInstance();",
+						" const enemies=runtime.objects.Enemy1.getAllInstances().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<300);",
+						" enemies.sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));",
+						" if(enemies.length){const e=enemies[0];",
+						" const b=runtime.objects.sputnikBullet.createInstance(s.layer.name,s.x,s.y); b.behaviors.Bullet.angleOfMotion=Math.atan2(e.y-s.y,e.x-s.x);",
+						" }",
+						" }",
+						" r.getDataMap().set(key,Math.max(0,t));",
+						"}",
+						"}"
+					]
 				}
 			],
 			"sid": 858260842177471
@@ -975,44 +944,9 @@
 			"eventType": "block",
 			"conditions": [
 				{
-					"id": "every-x-seconds",
+					"id": "every-tick",
 					"objectClass": "System",
-					"sid": 455563240884367,
-					"parameters": {
-						"interval-seconds": "6"
-					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 885588079035522,
-					"parameters": {
-						"first-value": "Enemy1.Targeted",
-						"comparison": 0,
-						"second-value": "0"
-					}
-				},
-				{
-					"id": "pick-nearestfurthest",
-					"objectClass": "Enemy1",
-					"sid": 645367433615584,
-					"parameters": {
-						"which": "nearest",
-						"x": "SputnikApple.X",
-						"y": "SputnikApple.Y",
-						"z": "0",
-						"pick-all-tied": false
-					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 923281293527090,
-					"parameters": {
-						"first-value": "distance(Player.X, Player.Y, enemy1.X, enemy1.Y)",
-						"comparison": 3,
-						"second-value": "1200"
-					}
+					"sid": 455563240884367
 				},
 				{
 					"id": "is-visible",
@@ -1022,26 +956,28 @@
 			],
 			"actions": [
 				{
-					"id": "create-object",
-					"objectClass": "System",
-					"sid": 331466185950016,
-					"parameters": {
-						"object-to-create": "sputnikBullet3",
-						"layer": "0",
-						"x": "SputnikApple.X",
-						"y": "SputnikApple.Y",
-						"create-hierarchy": false,
-						"template-name": "\"\""
-					}
-				},
-				{
-					"id": "set-angle-of-motion",
-					"objectClass": "sputnikBullet3",
-					"sid": 883291854543546,
-					"behaviorType": "Bullet",
-					"parameters": {
-						"angle": "angle(sputnikBullet3.X, sputnikBullet3.Y, enemy1.X, enemy1.Y)"
-					}
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"{",
+						"const r=runtime.objects.RunData.getFirstInstance();",
+						"const p=runtime.objects.Player.getFirstInstance();",
+						"const level=Number(r.getDataMap().get(\"apple\")||0);",
+						"const key=\"companionCooldown_apple\";",
+						"if(level>0 && p && runtime.dt>0){",
+						" let t=Number(r.getDataMap().get(key)||0)-runtime.dt;",
+						" if(t<=0){ t=level>=2?3:5;",
+						" const s=runtime.objects.SputnikApple.getFirstInstance();",
+						" const enemies=runtime.objects.Enemy1.getAllInstances().filter(e=>Math.hypot(e.x-p.x,e.y-p.y)<1200);",
+						" enemies.sort((a,b)=>Math.hypot(a.x-s.x,a.y-s.y)-Math.hypot(b.x-s.x,b.y-s.y));",
+						" if(enemies.length){const e=enemies[0];",
+						" const b=runtime.objects.sputnikBullet3.createInstance(s.layer.name,s.x,s.y); b.behaviors.Bullet.angleOfMotion=Math.atan2(e.y-s.y,e.x-s.x);",
+						" }",
+						" }",
+						" r.getDataMap().set(key,Math.max(0,t));",
+						"}",
+						"}"
+					]
 				}
 			],
 			"sid": 877454848266900
@@ -1065,7 +1001,7 @@
 					"sid": 505623300078434,
 					"parameters": {
 						"instance-variable": "HP",
-						"value": "GameData.Get(\"relics.5.values.\" & RunData.Get(\"BeastJaw\") )"
+						"value": "(1 + (RunData.Get(\"BeastJaw\") > 0 ? 1 : 0)) * (RunData.Get(\"ForbiddenBook\") > 0 ? 1.5 : 1)"
 					}
 				},
 				{
@@ -1253,6 +1189,16 @@
 			],
 			"actions": [
 				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Nature Heart: chance to restore one HP on an enemy kill.",
+						"{ const p=runtime.objects.Player.getFirstInstance(), r=runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"  if(p && Number(r.get(\"NatureHeart\")||0)>0 && Math.random()<0.15) p.instVars.HP=Math.min(p.instVars.HPMAX,p.instVars.HP+1);",
+						"}"
+					]
+				},
+				{
 					"id": "set-eventvar-value",
 					"objectClass": "System",
 					"sid": 251503053113087,
@@ -1260,6 +1206,28 @@
 						"variable": "CurrentWave",
 						"value": "Enemy1.Type = 2 ? GameData.ArraySize(\"waves\") : CurrentWave"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"const enemies = runtime.objects.Enemy1.getPickedInstances();",
+						"if (runtime.globalVars.CurrentWave === 4 && enemies.some(e => e.instVars.Type === 3)) {",
+						"    runtime.globalVars.WaveTimer = 0;",
+						"}"
+					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Extra coin for large regular enemies only (Type 1).",
+						"for (const enemy of runtime.objects.Enemy1.getPickedInstances()) {",
+						"  if (enemy.instVars.Type === 1) {",
+						"    const coin = runtime.objects.Coin.createInstance(0, enemy.x + 18, enemy.y);",
+						"  }",
+						"}"
+					]
 				},
 				{
 					"id": "destroy",
@@ -1387,144 +1355,81 @@
 					}
 				}
 			],
-			"actions": [],
-			"sid": 220167538275992,
-			"children": [
+			"actions": [
 				{
-					"eventType": "block",
-					"conditions": [
-						{
-							"id": "compare-two-values",
-							"objectClass": "System",
-							"sid": 196005186020426,
-							"parameters": {
-								"first-value": "CurrentWave",
-								"comparison": 2,
-								"second-value": "6"
-							}
-						},
-						{
-							"id": "compare-two-values",
-							"objectClass": "System",
-							"sid": 905039896268473,
-							"parameters": {
-								"first-value": "SpawnManager.SpawnedCount",
-								"comparison": 0,
-								"second-value": "0"
-							}
-						}
-					],
-					"actions": [],
-					"sid": 399852836103123,
-					"children": [
-						{
-							"eventType": "block",
-							"conditions": [
-								{
-									"id": "compare-instance-variable",
-									"objectClass": "SpawnZone",
-									"sid": 753629720547995,
-									"parameters": {
-										"instance-variable": "SideIndex",
-										"comparison": 0,
-										"value": "SpawnManager.NextSide"
-									}
-								}
-							],
-							"actions": [
-								{
-									"id": "add-to-instvar",
-									"objectClass": "SpawnManager",
-									"sid": 921522258978484,
-									"parameters": {
-										"instance-variable": "SpawnedCount",
-										"value": "1"
-									}
-								},
-								{
-									"id": "create-object",
-									"objectClass": "System",
-									"sid": 834694832841967,
-									"parameters": {
-										"object-to-create": "Enemy1",
-										"layer": "0",
-										"x": "random(SpawnZone.BBoxLeft, SpawnZone.BBoxRight)",
-										"y": "random(SpawnZone.BBoxTop, SpawnZone.BBoxBottom)",
-										"create-hierarchy": false,
-										"template-name": "\"\""
-									}
-								},
-								{
-									"id": "set-instvar-value",
-									"objectClass": "Enemy1",
-									"sid": 349017068312488,
-									"parameters": {
-										"instance-variable": "Type",
-										"value": "CurrentWave = 6 ? 2 : (floor(random(100)) < GameData.Get(\"waves.\" & CurrentWave & \".enemy2Chance\") ? 1 : 0)"
-									}
-								},
-								{
-									"id": "set-instvar-value",
-									"objectClass": "SpawnManager",
-									"sid": 338645074581627,
-									"parameters": {
-										"instance-variable": "NextSide",
-										"value": "floor(random(0, 13))"
-									}
-								}
-							],
-							"sid": 701604650817333,
-							"children": [
-								{
-									"eventType": "block",
-									"conditions": [
-										{
-											"id": "pick-last-created",
-											"objectClass": "System",
-											"sid": 387418560127561,
-											"parameters": {
-												"object": "Enemy1"
-											}
-										},
-										{
-											"id": "compare-instance-variable",
-											"objectClass": "Enemy1",
-											"sid": 956408996204366,
-											"parameters": {
-												"instance-variable": "Type",
-												"comparison": 4,
-												"value": "0"
-											}
-										}
-									],
-									"actions": [
-										{
-											"id": "set-animation",
-											"objectClass": "Enemy1",
-											"sid": 210251920862410,
-											"parameters": {
-												"animation": "Enemy1.Type = 2 ? \"Boss\" : \"EnemyType2\"",
-												"from": "beginning"
-											}
-										},
-										{
-											"id": "set-instvar-value",
-											"objectClass": "Enemy1",
-											"sid": 401296891567994,
-											"parameters": {
-												"instance-variable": "HP",
-												"value": "Enemy1.Type = 2 ? 50 : 2"
-											}
-										}
-									],
-									"sid": 891587088341543
-								}
-							]
-						}
-					],
-					"isOrBlock": true
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Existing spawn timer: boss once, then regular enemies on every tick.",
+						"{",
+						" const v=runtime.globalVars, m=runtime.objects.SpawnManager.getFirstInstance();",
+						" const g=runtime.objects.GameData.getFirstInstance().getJsonDataCopy();",
+						" const w=g.waves[v.CurrentWave];",
+						" const zones=runtime.objects.SpawnZone.getAllInstances();",
+						" if(w && m && zones.length){",
+						"   const zone=zones[Math.floor(Math.random()*zones.length)];",
+						"   const b=zone.getBoundingBox();",
+						"   const x=b.left+Math.random()*(b.right-b.left), y=b.top+Math.random()*(b.bottom-b.top);",
+						"   const first=v.CurrentWave===6 && m.instVars.SpawnedCount===0;",
+						"   const type=first?2:(Math.random()*100<w.enemy2Chance?1:0);",
+						"   const enemy=runtime.objects.Enemy1.createInstance(0,x,y);",
+						"   enemy.instVars.Type=type; enemy.instVars.HP=first?w.boss.hp:(type===1?2:1);",
+						"   enemy.setAnimation(first?\"Boss\":(type===1?\"EnemyType2\":\"Default\"));",
+						"   enemy.behaviors.Bullet.speed=first?w.boss.speed:w.enemies[0].stats.speed;",
+						"   m.instVars.SpawnedCount++;",
+						" }",
+						"}"
+					]
 				}
-			]
+			],
+			"sid": 220167538275992
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 900000000000102,
+					"parameters": {
+						"first-value": "CurrentWave",
+						"comparison": 0,
+						"second-value": "4"
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 900000000000103,
+					"parameters": {
+						"first-value": "WaveTimer",
+						"comparison": 3,
+						"second-value": "GameData.Get(\"waves.4.duration\") * GameData.Get(\"waves.4.miniboss.timeFraction\")"
+					}
+				},
+				{
+					"id": "trigger-once-while-true",
+					"objectClass": "System",
+					"sid": 900000000000104
+				}
+			],
+			"actions": [
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"const gd = runtime.objects.GameData.getFirstInstance();",
+						"const data = gd.getJsonDataCopy().waves[4].miniboss;",
+						"const p = runtime.objects.Player.getFirstInstance();",
+						"const enemy = runtime.objects.Enemy1.createInstance(0, p.x + 400, p.y);",
+						"enemy.instVars.Type = 3;",
+						"enemy.instVars.HP = data.hp;",
+						"enemy.setAnimation(\"MiniBoss\");",
+						"enemy.behaviors.Bullet.speed = data.speed;"
+					]
+				}
+			],
+			"sid": 900000000000105
 		},
 		{
 			"eventType": "block",
@@ -1605,6 +1510,46 @@
 					"parameters": {
 						"variable": "Initialize",
 						"value": "0"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "WaveLine",
+					"sid": 863606507159423,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "HP_BG",
+					"sid": 837398040083592,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "Lives",
+					"sid": 463348836031325,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "WaweLineBack",
+					"sid": 844676245961424,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "Text",
+					"sid": 734084839882674,
+					"parameters": {
+						"visibility": "invisible"
 					}
 				}
 			],
@@ -1707,6 +1652,16 @@
 						"instance-variable": "SpawnedCount",
 						"value": "0"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Refresh Life Apple heal button at the start of the next wave.",
+						"{ const r=runtime.objects.RunData.getFirstInstance(), b=runtime.objects.HealButton.getFirstInstance();",
+						"  if(b && r && Number(r.getDataMap().get(\"LifeApple\")||0)>0) b.isVisible=true;",
+						"}"
+					]
 				}
 			],
 			"sid": 434450138119113,
@@ -2114,6 +2069,23 @@
 						"key": "RelicBuyButton.itemId",
 						"value": "1"
 					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Life Apple: existing HealButton handles full healing once per wave."
+					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Steel Feather: apply movement speed once at purchase.",
+						"{ const p=runtime.objects.Player.getFirstInstance();",
+						"  if(p && runtime.objects.RelicBuyButton.getPickedInstances()[0]?.instVars.itemId===\"SteelFeather\") p.behaviors[\"8Direction\"].maxSpeed+=65;",
+						"}"
+					]
 				}
 			],
 			"sid": 716855310048342,
@@ -2371,27 +2343,17 @@
 						"comparison": 0,
 						"second-value": "1"
 					}
-				},
-				{
-					"id": "compare-two-values",
-					"objectClass": "System",
-					"sid": 978296681783308,
-					"parameters": {
-						"first-value": "Player.KilledEnemies",
-						"comparison": 4,
-						"second-value": "0"
-					}
 				}
 			],
 			"actions": [
 				{
-					"id": "subtract-from-eventvar",
-					"objectClass": "System",
-					"sid": 595491302468963,
-					"parameters": {
-						"variable": "WaveTimer",
-						"value": "dt"
-					}
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"const v = runtime.globalVars;",
+						"const special = v.CurrentWave === 4 || v.CurrentWave === 6;",
+						"v.WaveTimer = special ? Math.max(0.01, v.WaveTimer - runtime.dt) : v.WaveTimer - runtime.dt;"
+					]
 				},
 				{
 					"id": "add-to-eventvar",
