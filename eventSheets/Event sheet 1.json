@@ -132,6 +132,15 @@
 					}
 				},
 				{
+					"id": "set-instvar-value",
+					"objectClass": "SpawnManager",
+					"sid": 645731388653115,
+					"parameters": {
+						"instance-variable": "SpawnedCount",
+						"value": "0"
+					}
+				},
+				{
 					"id": "set-text",
 					"objectClass": "IntroText",
 					"sid": 437019697119800,
@@ -623,14 +632,34 @@
 						"instance-variable": "HP",
 						"value": "1"
 					}
-				},
-				{
-					"id": "destroy",
-					"objectClass": "Enemy1",
-					"sid": 210015968298284
 				}
 			],
-			"sid": 960217677433080
+			"sid": 960217677433080,
+			"children": [
+				{
+					"eventType": "block",
+					"conditions": [
+						{
+							"id": "compare-instance-variable",
+							"objectClass": "Enemy1",
+							"sid": 749064216319008,
+							"parameters": {
+								"instance-variable": "Type",
+								"comparison": 1,
+								"value": "2"
+							}
+						}
+					],
+					"actions": [
+						{
+							"id": "destroy",
+							"objectClass": "Enemy1",
+							"sid": 710605869417529
+						}
+					],
+					"sid": 832794572210638
+				}
+			]
 		},
 		{
 			"eventType": "block",
@@ -1130,15 +1159,6 @@
 					}
 				},
 				{
-					"id": "add-to-instvar",
-					"objectClass": "Player",
-					"sid": 417789080980047,
-					"parameters": {
-						"instance-variable": "KilledEnemies",
-						"value": "1"
-					}
-				},
-				{
 					"id": "create-object",
 					"objectClass": "System",
 					"sid": 944555282834682,
@@ -1232,6 +1252,15 @@
 				}
 			],
 			"actions": [
+				{
+					"id": "set-eventvar-value",
+					"objectClass": "System",
+					"sid": 251503053113087,
+					"parameters": {
+						"variable": "CurrentWave",
+						"value": "Enemy1.Type = 2 ? GameData.ArraySize(\"waves\") : CurrentWave"
+					}
+				},
 				{
 					"id": "destroy",
 					"objectClass": "Enemy1",
@@ -1365,105 +1394,221 @@
 					"eventType": "block",
 					"conditions": [
 						{
-							"id": "compare-instance-variable",
-							"objectClass": "SpawnZone",
-							"sid": 871769379796201,
-							"parameters": {
-								"instance-variable": "SideIndex",
-								"comparison": 0,
-								"value": "SpawnManager.NextSide"
-							}
-						}
-					],
-					"actions": [
-						{
-							"id": "add-to-instvar",
-							"objectClass": "SpawnManager",
-							"sid": 483447173099979,
-							"parameters": {
-								"instance-variable": "SpawnedCount",
-								"value": "1"
-							}
-						},
-						{
-							"id": "create-object",
+							"id": "compare-two-values",
 							"objectClass": "System",
-							"sid": 904664309123947,
+							"sid": 196005186020426,
 							"parameters": {
-								"object-to-create": "Enemy1",
-								"layer": "0",
-								"x": "random(SpawnZone.BBoxLeft, SpawnZone.BBoxRight)",
-								"y": "random(SpawnZone.BBoxTop, SpawnZone.BBoxBottom)",
-								"create-hierarchy": false,
-								"template-name": "\"\""
+								"first-value": "CurrentWave",
+								"comparison": 2,
+								"second-value": "6"
 							}
 						},
 						{
-							"id": "set-instvar-value",
-							"objectClass": "Enemy1",
-							"sid": 571014502034197,
-							"parameters": {
-								"instance-variable": "Type",
-								"value": "floor(random(100)) < GameData.Get(\"waves.\" & CurrentWave & \".enemy2Chance\") ? 1 : 0"
-							}
-						},
-						{
-							"id": "set-instvar-value",
-							"objectClass": "SpawnManager",
-							"sid": 762203704308521,
-							"parameters": {
-								"instance-variable": "NextSide",
-								"value": "floor(random(0, 13))"
-							}
-						}
-					],
-					"sid": 180658726744525
-				},
-				{
-					"eventType": "block",
-					"conditions": [
-						{
-							"id": "pick-last-created",
+							"id": "compare-two-values",
 							"objectClass": "System",
-							"sid": 440442698574016,
+							"sid": 905039896268473,
 							"parameters": {
-								"object": "Enemy1"
-							}
-						},
-						{
-							"id": "compare-instance-variable",
-							"objectClass": "Enemy1",
-							"sid": 231337452365258,
-							"parameters": {
-								"instance-variable": "Type",
+								"first-value": "SpawnManager.SpawnedCount",
 								"comparison": 0,
-								"value": "1"
+								"second-value": "0"
 							}
 						}
 					],
-					"actions": [
+					"actions": [],
+					"sid": 399852836103123,
+					"children": [
 						{
-							"id": "set-animation",
-							"objectClass": "Enemy1",
-							"sid": 754804982696895,
-							"parameters": {
-								"animation": "\"EnemyType2\"",
-								"from": "beginning"
-							}
-						},
-						{
-							"id": "add-to-instvar",
-							"objectClass": "Enemy1",
-							"sid": 459977477133167,
-							"parameters": {
-								"instance-variable": "HP",
-								"value": "1"
-							}
+							"eventType": "block",
+							"conditions": [
+								{
+									"id": "compare-instance-variable",
+									"objectClass": "SpawnZone",
+									"sid": 753629720547995,
+									"parameters": {
+										"instance-variable": "SideIndex",
+										"comparison": 0,
+										"value": "SpawnManager.NextSide"
+									}
+								}
+							],
+							"actions": [
+								{
+									"id": "add-to-instvar",
+									"objectClass": "SpawnManager",
+									"sid": 921522258978484,
+									"parameters": {
+										"instance-variable": "SpawnedCount",
+										"value": "1"
+									}
+								},
+								{
+									"id": "create-object",
+									"objectClass": "System",
+									"sid": 834694832841967,
+									"parameters": {
+										"object-to-create": "Enemy1",
+										"layer": "0",
+										"x": "random(SpawnZone.BBoxLeft, SpawnZone.BBoxRight)",
+										"y": "random(SpawnZone.BBoxTop, SpawnZone.BBoxBottom)",
+										"create-hierarchy": false,
+										"template-name": "\"\""
+									}
+								},
+								{
+									"id": "set-instvar-value",
+									"objectClass": "Enemy1",
+									"sid": 349017068312488,
+									"parameters": {
+										"instance-variable": "Type",
+										"value": "CurrentWave = 6 ? 2 : (floor(random(100)) < GameData.Get(\"waves.\" & CurrentWave & \".enemy2Chance\") ? 1 : 0)"
+									}
+								},
+								{
+									"id": "set-instvar-value",
+									"objectClass": "SpawnManager",
+									"sid": 338645074581627,
+									"parameters": {
+										"instance-variable": "NextSide",
+										"value": "floor(random(0, 13))"
+									}
+								}
+							],
+							"sid": 701604650817333,
+							"children": [
+								{
+									"eventType": "block",
+									"conditions": [
+										{
+											"id": "pick-last-created",
+											"objectClass": "System",
+											"sid": 387418560127561,
+											"parameters": {
+												"object": "Enemy1"
+											}
+										},
+										{
+											"id": "compare-instance-variable",
+											"objectClass": "Enemy1",
+											"sid": 956408996204366,
+											"parameters": {
+												"instance-variable": "Type",
+												"comparison": 4,
+												"value": "0"
+											}
+										}
+									],
+									"actions": [
+										{
+											"id": "set-animation",
+											"objectClass": "Enemy1",
+											"sid": 210251920862410,
+											"parameters": {
+												"animation": "Enemy1.Type = 2 ? \"Boss\" : \"EnemyType2\"",
+												"from": "beginning"
+											}
+										},
+										{
+											"id": "set-instvar-value",
+											"objectClass": "Enemy1",
+											"sid": 401296891567994,
+											"parameters": {
+												"instance-variable": "HP",
+												"value": "Enemy1.Type = 2 ? 50 : 2"
+											}
+										}
+									],
+									"sid": 891587088341543
+								}
+							]
 						}
 					],
-					"sid": 678183681188872
+					"isOrBlock": true
 				}
 			]
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "compare-eventvar",
+					"objectClass": "System",
+					"sid": 984887976802725,
+					"parameters": {
+						"variable": "CurrentWave",
+						"comparison": 5,
+						"value": "GameData.ArraySize(\"waves\")"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-visible",
+					"objectClass": "WinMenu",
+					"sid": 685635400619105,
+					"parameters": {
+						"visibility": "visible"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "KillsCount",
+					"sid": 383724535218112,
+					"parameters": {
+						"text": "\"убито: \" & Player.KilledEnemies"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "GameTime",
+					"sid": 754503623747416,
+					"parameters": {
+						"text": "\"время: \" & round(GameTimer) & \" сек.\""
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "StatisticCoins",
+					"sid": 223363623092542,
+					"parameters": {
+						"text": "\"заработано: \" & GlobalCoins"
+					}
+				},
+				{
+					"id": "set-time-scale",
+					"objectClass": "System",
+					"sid": 613321552431961,
+					"parameters": {
+						"time-scale": "0"
+					}
+				},
+				{
+					"id": "reset-eventvar",
+					"objectClass": "System",
+					"sid": 656371484273865,
+					"parameters": {
+						"variable": "CurrentWave"
+					}
+				},
+				{
+					"id": "reset-eventvar",
+					"objectClass": "System",
+					"sid": 698436497448924,
+					"parameters": {
+						"variable": "GlobalCoins"
+					}
+				},
+				{
+					"id": "set-eventvar-value",
+					"objectClass": "System",
+					"sid": 833459547370428,
+					"disabled": true,
+					"parameters": {
+						"variable": "Initialize",
+						"value": "0"
+					}
+				}
+			],
+			"sid": 709800270645926
 		},
 		{
 			"eventType": "block",
@@ -1482,6 +1627,16 @@
 					"id": "trigger-once-while-true",
 					"objectClass": "System",
 					"sid": 105443067619938
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 611459807923267,
+					"parameters": {
+						"first-value": "CurrentWave",
+						"comparison": 2,
+						"second-value": "6"
+					}
 				}
 			],
 			"actions": [
@@ -1542,6 +1697,15 @@
 					"parameters": {
 						"seconds": "0.2",
 						"use-timescale": false
+					}
+				},
+				{
+					"id": "set-instvar-value",
+					"objectClass": "SpawnManager",
+					"sid": 520950271807075,
+					"parameters": {
+						"instance-variable": "SpawnedCount",
+						"value": "0"
 					}
 				}
 			],
@@ -1815,90 +1979,6 @@
 						}
 					],
 					"sid": 357724796202456
-				},
-				{
-					"eventType": "block",
-					"conditions": [
-						{
-							"id": "compare-eventvar",
-							"objectClass": "System",
-							"sid": 794121764486349,
-							"parameters": {
-								"variable": "CurrentWave",
-								"comparison": 5,
-								"value": "GameData.ArraySize(\"waves\")"
-							}
-						}
-					],
-					"actions": [
-						{
-							"id": "set-visible",
-							"objectClass": "WinMenu",
-							"sid": 739737708726355,
-							"parameters": {
-								"visibility": "visible"
-							}
-						},
-						{
-							"id": "set-text",
-							"objectClass": "KillsCount",
-							"sid": 549393494930684,
-							"parameters": {
-								"text": "\"убито: \" & Player.KilledEnemies"
-							}
-						},
-						{
-							"id": "set-text",
-							"objectClass": "GameTime",
-							"sid": 465690948192311,
-							"parameters": {
-								"text": "\"время: \" & round(GameTimer) & \" сек.\""
-							}
-						},
-						{
-							"id": "set-text",
-							"objectClass": "StatisticCoins",
-							"sid": 452430061517277,
-							"parameters": {
-								"text": "\"заработано: \" & GlobalCoins"
-							}
-						},
-						{
-							"id": "set-time-scale",
-							"objectClass": "System",
-							"sid": 226622496687490,
-							"parameters": {
-								"time-scale": "0"
-							}
-						},
-						{
-							"id": "reset-eventvar",
-							"objectClass": "System",
-							"sid": 720669252461201,
-							"parameters": {
-								"variable": "CurrentWave"
-							}
-						},
-						{
-							"id": "reset-eventvar",
-							"objectClass": "System",
-							"sid": 305985087674773,
-							"parameters": {
-								"variable": "GlobalCoins"
-							}
-						},
-						{
-							"id": "set-eventvar-value",
-							"objectClass": "System",
-							"sid": 997615129379279,
-							"disabled": true,
-							"parameters": {
-								"variable": "Initialize",
-								"value": "0"
-							}
-						}
-					],
-					"sid": 356629196065774
 				}
 			]
 		},
