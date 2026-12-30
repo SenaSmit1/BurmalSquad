@@ -776,7 +776,7 @@
 						"   for(const s of enemies){",
 						"     if(s.instVars.Type!==4) continue;",
 						"     s._life=(s._life===undefined?w.boss.projectileLifetime:s._life)-runtime.dt;",
-						"     if(s._life<=0) s.destroy();",
+						"     if(s._life<=0 || s.instVars.HP<=0) s.destroy();",
 						"   }",
 						" }",
 						"}"
@@ -792,6 +792,15 @@
 						"    const pause = runtime.objects.PauseBg.getFirstInstance();",
 						"    const music = runtime.objects.MusicToggleBtn.getFirstInstance();",
 						"    const sound = runtime.objects.SoundToggleBtn.getFirstInstance();",
+						"",
+						"    // Значения на вкладке «Настройки» (кадр 0) видны только в паузе",
+						"    if (pause) {",
+						"        const showStats = pause.isVisible && pause.animationFrame === 0;",
+						"        for (const type of [\"ParamsHpText\", \"ParamsCoinsText\", \"ParamsIntervalText\"]) {",
+						"            const text = runtime.objects[type].getFirstInstance();",
+						"            if (text) text.isVisible = showStats;",
+						"        }",
+						"    }",
 						"",
 						"    if (run && pause && music && sound) {",
 						"        const data = run.getDataMap();",
@@ -835,6 +844,42 @@
 						"        data.set(\"MusicApply\", data.get(\"MusicChanged\") ? 1 : 0);",
 						"        data.set(\"MusicChanged\", 0);",
 						"    }",
+						"}",
+						"",
+						"// Кнопки «Заново» (поражение) и «Продолжить» (победа): новый забег с первой волны",
+						"if (!globalThis.endButtonsReady) {",
+						"    globalThis.endButtonsReady = true;",
+						"",
+						"    runtime.addEventListener(\"pointerdown\", e => {",
+						"        if (e.button !== 0 || runtime.layout.name !== \"Arena\") return;",
+						"",
+						"        const clicked = [[\"AgainButton\", \"LossMenu\"], [\"NextButton\", \"WinMenu\"]].some(([buttonType, menuType]) => {",
+						"            const button = runtime.objects[buttonType].getFirstInstance();",
+						"            const menu = runtime.objects[menuType].getFirstInstance();",
+						"            if (!button || !menu || !menu.isVisible || !button.isVisible) return false;",
+						"",
+						"            const [x, y] = button.layer.cssPxToLayer(e.clientX, e.clientY);",
+						"            return Math.abs(x - button.x) <= button.width / 2 &&",
+						"                   Math.abs(y - button.y) <= button.height / 2;",
+						"        });",
+						"        if (!clicked) return;",
+						"",
+						"        const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"        const relics = [\"LifeApple\",\"LuckyDice\",\"FishTotem\",\"NatureHeart\",\"ForbiddenBook\",\"BeastJaw\",\"PhoenixWing\",\"ThornOrb\",\"EnergyCapsule\",\"SteelFeather\"];",
+						"        const companions = [\"zhuzhik\",\"zaika\",\"apple\",\"witch\",\"ship\"];",
+						"        for (const key of [...relics, ...companions]) data.set(key, 0);",
+						"        for (const key of companions) data.set(\"companionCooldown_\" + key, 0);",
+						"        for (const key of [\"KilledEnemies\",\"TotalCoinsEarned\",\"phoenixUsed\",\"fishHalfCoin\"]) data.set(key, 0);",
+						"        runtime.globalVars.CurrentWave = 0;",
+						"        runtime.globalVars.GlobalCoins = 0;",
+						"        runtime.globalVars.GameTimer = 0;",
+						"",
+						"        // Чтобы поражение не сработало повторно до перезапуска уровня",
+						"        const player = runtime.objects.Player.getFirstInstance();",
+						"        if (player) player.instVars.HP = player.instVars.HPMAX;",
+						"",
+						"        runtime.goToLayout(\"Arena\");",
+						"    });",
 						"}"
 					]
 				},
@@ -1008,7 +1053,7 @@
 							"sid": 248250556635487,
 							"parameters": {
 								"key": "\"KilledEnemies\"",
-								"value": "RunData.Get(\"KilledEnemies\") + 1"
+								"value": "RunData.Get(\"KilledEnemies\") + (Enemy1.Type = 4 ? 0 : 1)"
 							}
 						},
 						{
@@ -1525,6 +1570,16 @@
 					}
 				},
 				{
+					"id": "compare-instance-variable",
+					"objectClass": "Enemy1",
+					"sid": 900100200300602,
+					"parameters": {
+						"instance-variable": "Type",
+						"comparison": 1,
+						"value": "4"
+					}
+				},
+				{
 					"id": "for-each",
 					"objectClass": "System",
 					"sid": 736821628335396,
@@ -1614,7 +1669,7 @@
 					"sid": 901087080891643,
 					"parameters": {
 						"first-value": "Player.HP",
-						"comparison": 0,
+						"comparison": 3,
 						"second-value": "0"
 					}
 				}
@@ -2961,6 +3016,12 @@
 					"id": "is-visible",
 					"objectClass": "LossMenu",
 					"sid": 900100200300405,
+					"isInverted": true
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "WinMenu",
+					"sid": 900100200300601,
 					"isInverted": true
 				}
 			],
