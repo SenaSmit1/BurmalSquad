@@ -1656,7 +1656,8 @@
 							1
 						],
 						"z": 0,
-						"angle": 0
+						"angle": 0,
+						"sampling": "bilinear"
 					}
 				},
 				{
@@ -2432,7 +2433,7 @@
 					"properties": {
 						"text": "Text",
 						"enable-bbcode": true,
-						"font": "Arial",
+						"font": "RubikOne-Regular",
 						"size": 98,
 						"line-height": 0,
 						"bold": false,
@@ -5462,8 +5463,8 @@
 					"properties": {
 						"text": "Text",
 						"enable-bbcode": true,
-						"font": "Arial",
-						"size": 12,
+						"font": "RubikOne-Regular",
+						"size": 16,
 						"line-height": 0,
 						"bold": false,
 						"italic": false,
@@ -6154,6 +6155,156 @@
 						"height": 57,
 						"originX": 0.5,
 						"originY": 0.5,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
+					}
+				},
+				{
+					"type": "ParamsHpText",
+					"properties": {
+						"text": "5",
+						"enable-bbcode": true,
+						"font": "RubikOne-Regular",
+						"size": 48,
+						"line-height": 0,
+						"bold": false,
+						"italic": false,
+						"color": [
+							0.7372549019607844,
+							0.807843137254902,
+							0.8549019607843137,
+							1
+						],
+						"horizontal-alignment": "left",
+						"vertical-alignment": "top",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 115,
+					"sid": 625020961822298,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1355,
+						"y": 191,
+						"width": 174.19892014852599,
+						"height": 82.48859930577103,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
+					}
+				},
+				{
+					"type": "ParamsCoinsText",
+					"properties": {
+						"text": "1",
+						"enable-bbcode": true,
+						"font": "RubikOne-Regular",
+						"size": 48,
+						"line-height": 0,
+						"bold": false,
+						"italic": false,
+						"color": [
+							0.7372549019607844,
+							0.807843137254902,
+							0.8549019607843137,
+							1
+						],
+						"horizontal-alignment": "left",
+						"vertical-alignment": "top",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 116,
+					"sid": 987712463661835,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1355,
+						"y": 342,
+						"width": 135.5282050072101,
+						"height": 85.43804381659646,
+						"originX": 0,
+						"originY": 0,
+						"color": [
+							1,
+							1,
+							1,
+							1
+						],
+						"z": 0,
+						"angle": 0
+					}
+				},
+				{
+					"type": "ParamsIntervalText",
+					"properties": {
+						"text": "1",
+						"enable-bbcode": true,
+						"font": "RubikOne-Regular",
+						"size": 48,
+						"line-height": 0,
+						"bold": false,
+						"italic": false,
+						"color": [
+							0,
+							0,
+							0,
+							1
+						],
+						"horizontal-alignment": "left",
+						"vertical-alignment": "top",
+						"wrapping": "word",
+						"text-direction": "ltr",
+						"icon-set": -1,
+						"initially-visible": true,
+						"origin": "top-left",
+						"read-aloud": false
+					},
+					"uid": 117,
+					"sid": 991852409408356,
+					"tags": "",
+					"instanceVariables": {},
+					"behaviors": {},
+					"materialSurfaceType": "smooth",
+					"showing": true,
+					"locked": false,
+					"world": {
+						"x": 1355,
+						"y": 492,
+						"width": 184.90053992573712,
+						"height": 84.65271519212286,
+						"originX": 0,
+						"originY": 0,
 						"color": [
 							1,
 							1,

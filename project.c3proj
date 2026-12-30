@@ -200,7 +200,10 @@
 			"SettingsPauseButton",
 			"Audio",
 			"MusicToggleBtn",
-			"SoundToggleBtn"
+			"SoundToggleBtn",
+			"ParamsHpText",
+			"ParamsCoinsText",
+			"ParamsIntervalText"
 		],
 		"subfolders": []
 	},
@@ -292,7 +295,16 @@
 			"subfolders": []
 		},
 		"font": {
-			"items": [],
+			"items": [
+				{
+					"name": "RubikOne-Regular.ttf",
+					"type": "application/font-sfnt",
+					"sid": 752493152391656,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"icon": {

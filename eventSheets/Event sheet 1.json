@@ -767,7 +767,7 @@
 						"       boss._shotCooldown=w.boss.shotInterval;",
 						"       const shot=runtime.objects.Enemy1.createInstance(0,boss.x,boss.y);",
 						"       shot.instVars.Type=4; shot.instVars.HP=1;",
-						"       shot.setAnimation(\"Default\"); shot.width=24; shot.height=34;",
+						"       shot.setAnimation(\"BossBullet\"); shot.width=28; shot.height=28;",
 						"       shot.behaviors.Bullet.speed=w.boss.projectileSpeed;",
 						"       shot.behaviors.Bullet.angleOfMotion=Math.atan2(p.y-boss.y,p.x-boss.x);",
 						"       shot._life=w.boss.projectileLifetime;",
@@ -847,6 +847,30 @@
 						"db": "RunData.Get(\"MusicDb\")",
 						"duration": "0.1",
 						"ending": "keep-playing"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsCoinsText",
+					"sid": 910098037525757,
+					"parameters": {
+						"text": "1"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsHpText",
+					"sid": 114466448730609,
+					"parameters": {
+						"text": "Player.HPMAX"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsIntervalText",
+					"sid": 307156375650694,
+					"parameters": {
+						"text": "Player.ShotSpeed"
 					}
 				}
 			],
@@ -2292,7 +2316,7 @@
 								" if (item && slot && btn && label) {",
 								"   const owned = Number(r.getDataMap().get(item.id) || 0);",
 								"   slot.animationFrame = Number(item.iconFrame) + (owned >= 1 ? 5 : 0);",
-								"   label.text = owned >= 1 ? \"Улучшить: \" + btn.instVars.price : String(btn.instVars.price);",
+								"   label.text = String(btn.instVars.price);",
 								" }",
 								"}"
 							]
