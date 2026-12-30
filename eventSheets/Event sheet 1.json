@@ -271,7 +271,13 @@
 					"language": "javascript",
 					"script": [
 						"const dict = runtime.objects.RunData.getFirstInstance().getDataMap();",
-						"for (const key of [\"zhuzhik\",\"zaika\",\"apple\",\"ship\"]) dict.set(\"companionCooldown_\"+key,0);",
+						"for (const key of [\"zhuzhik\",\"zaika\",\"apple\",\"ship\"]) {",
+						"    const cooldownKey = \"companionCooldown_\" + key;",
+						"",
+						"    if (!dict.has(cooldownKey)) {",
+						"        dict.set(cooldownKey, 0);",
+						"    }",
+						"}",
 						"",
 						"const companions = [",
 						"    [\"zhuzhik\", \"SputnikZhuzhik\"],",
@@ -291,6 +297,11 @@
 						"            sprite.setAnimation(value >= 2 ? \"2\" : \"1\");",
 						"        }",
 						"    }",
+						"}",
+						"const player = runtime.objects.Player.getFirstInstance();",
+						"",
+						"if (player && Number(dict.get(\"SteelFeather\") || 0) > 0) {",
+						"    player.behaviors[\"8Direction\"].maxSpeed = 295;",
 						"}"
 					]
 				}
@@ -440,53 +451,218 @@
 					"type": "script",
 					"language": "javascript",
 					"script": [
-						"// Shop tooltips: descriptions from GameData (no new event blocks).",
+						"// Shared tooltips for shop and pause menu.",
 						"{",
 						"    const bg = runtime.objects.TooltipBG.getFirstInstance();",
 						"    const txt = runtime.objects.TooltipText.getFirstInstance();",
+						"",
 						"    if (bg && txt) {",
 						"        let description = \"\";",
-						"        let slot = null;",
+						"        let hovered = null;",
+						"",
 						"        const next = runtime.objects.NextWaveButton.getFirstInstance();",
 						"        const pause = runtime.objects.PauseBg.getFirstInstance();",
-						"        if (next && next.isVisible && !(pause && pause.isVisible)) {",
-						"            const manager = runtime.objects.ShopManager.getFirstInstance();",
-						"            const game = runtime.objects.GameData.getFirstInstance();",
-						"            const run = runtime.objects.RunData.getFirstInstance();",
-						"            const [mx, my] = runtime.mouse.getMousePosition(\"HUD\");",
-						"            const hit = s => s && s.isVisible && Math.abs(mx-s.x) <= Math.abs(s.width)/2 && Math.abs(my-s.y) <= Math.abs(s.height)/2;",
+						"",
+						"        const game = runtime.objects.GameData.getFirstInstance();",
+						"        const run = runtime.objects.RunData.getFirstInstance();",
+						"",
+						"        if (game && run) {",
 						"            const data = game.getJsonDataCopy();",
-						"            const shop = runtime.objects.ShopSlot.getFirstInstance();",
-						"            if (hit(shop) && manager) {",
-						"                const item = data.sputniki[manager.instVars.CompanionIndex];",
-						"                if (item) {",
-						"                    const level = Math.min(2, Math.max(1, Number(run.getDataMap().get(item.id) || 0) + 1));",
-						"                    description = item.levels?.[level]?.description || \"\";",
-						"                    slot = shop;",
+						"            const runData = run.getDataMap();",
+						"",
+						"            const hit = instance => {",
+						"                if (!instance || !instance.isVisible) return false;",
+						"",
+						"                const [mx, my] = runtime.mouse.getMousePosition(instance.layer.name);",
+						"",
+						"                return (",
+						"                    Math.abs(mx - instance.x) <= Math.abs(instance.width) / 2 &&",
+						"                    Math.abs(my - instance.y) <= Math.abs(instance.height) / 2",
+						"                );",
+						"            };",
+						"",
+						"            const shopOpen = next && next.isVisible && !(pause && pause.isVisible);",
+						"            const pauseOpen = pause && pause.isVisible;",
+						"",
+						"            // ==========================================",
+						"            // 1. ОПИСАНИЯ В МАГАЗИНЕ",
+						"            // ==========================================",
+						"",
+						"            if (shopOpen) {",
+						"                const manager = runtime.objects.ShopManager.getFirstInstance();",
+						"                const shop = runtime.objects.ShopSlot.getFirstInstance();",
+						"",
+						"                if (hit(shop) && manager) {",
+						"                    const index = Number(manager.instVars.CompanionIndex);",
+						"                    const item = data.sputniki[index];",
+						"",
+						"                    if (item) {",
+						"                        const owned = Number(runData.get(item.id) || 0);",
+						"                        const level = Math.min(2, Math.max(1, owned + 1));",
+						"",
+						"                        description = item.levels?.[level]?.description || \"\";",
+						"                        hovered = shop;",
+						"                    }",
+						"                }",
+						"",
+						"                // Описания реликвий магазина",
+						"                if (!hovered) {",
+						"                    const slots = runtime.objects.RelicSlot",
+						"                        .getAllInstances()",
+						"                        .sort((a, b) => a.x - b.x);",
+						"",
+						"                    const buttons = runtime.objects.RelicBuyButton",
+						"                        .getAllInstances()",
+						"                        .sort((a, b) => a.x - b.x);",
+						"",
+						"                    for (let i = 0; i < slots.length; i++) {",
+						"                        if (!hit(slots[i]) || !buttons[i]) continue;",
+						"",
+						"                        const item = data.relics.find(",
+						"                            relic => relic.id === buttons[i].instVars.itemId",
+						"                        );",
+						"",
+						"                        if (item) {",
+						"                            description = item.description || \"\";",
+						"                            hovered = slots[i];",
+						"                        }",
+						"",
+						"                        break;",
+						"                    }",
 						"                }",
 						"            }",
-						"            if (!slot) {",
-						"                const slots = runtime.objects.RelicSlot.getAllInstances().sort((a,b) => a.x-b.x);",
-						"                const buttons = runtime.objects.RelicBuyButton.getAllInstances().sort((a,b) => a.x-b.x);",
-						"                for (let i=0; i<slots.length; i++) {",
-						"                    if (!hit(slots[i]) || !buttons[i]) continue;",
-						"                    const item = data.relics.find(r => r.id === buttons[i].instVars.itemId);",
-						"                    if (item) { description = item.description || \"\"; slot = slots[i]; }",
+						"",
+						"            // ==========================================",
+						"            // 2. ОПИСАНИЯ РЕЛИКВИЙ В ПАУЗЕ",
+						"            // ==========================================",
+						"",
+						"            else if (pauseOpen) {",
+						"                const relicIcons = runtime.objects.PauseRelicIcon",
+						"                    .getAllInstances();",
+						"",
+						"                for (const icon of relicIcons) {",
+						"                    if (!hit(icon)) continue;",
+						"",
+						"                    const frame = Number(icon.animationFrame);",
+						"                    const item = data.relics[frame];",
+						"",
+						"                    if (!item) continue;",
+						"",
+						"                    const owned = Number(runData.get(item.id) || 0);",
+						"",
+						"                    if (owned <= 0) continue;",
+						"",
+						"                    description = item.description || \"\";",
+						"                    hovered = icon;",
+						"",
 						"                    break;",
+						"                }",
+						"",
+						"                // ==========================================",
+						"                // 3. ОПИСАНИЯ СПУТНИКОВ В ПАУЗЕ",
+						"                // ==========================================",
+						"",
+						"                if (!hovered) {",
+						"                    const satelliteIcons = runtime.objects.PauseSputnikIcon",
+						"                        .getAllInstances();",
+						"",
+						"                    for (const icon of satelliteIcons) {",
+						"                        if (!hit(icon)) continue;",
+						"",
+						"                        const frame = Number(icon.animationFrame);",
+						"                        const baseFrame = frame >= 5 ? frame - 5 : frame;",
+						"",
+						"                        const item = data.sputniki.find(",
+						"                            satellite => Number(satellite.iconFrame) === baseFrame",
+						"                        );",
+						"",
+						"                        if (!item) continue;",
+						"",
+						"                        const level = Math.min(",
+						"                            2,",
+						"                            Number(runData.get(item.id) || 0)",
+						"                        );",
+						"",
+						"                        if (level <= 0) continue;",
+						"",
+						"                        description = item.levels?.[level]?.description || \"\";",
+						"                        hovered = icon;",
+						"",
+						"                        break;",
+						"                    }",
 						"                }",
 						"            }",
 						"        }",
-						"        if (slot && description) {",
-						"            // Fixed HUD panel above the shop icons, with padding.",
-						"            bg.x = slot.x; bg.y = 355;",
-						"            bg.width = 330; bg.height = 146;",
-						"            txt.x = bg.x - 150; txt.y = bg.y - 62;",
-						"            txt.width = 300; txt.height = 124;",
+						"",
+						"        // ==========================================",
+						"        // 4. ОТОБРАЖЕНИЕ ОПИСАНИЯ",
+						"        // ==========================================",
+						"",
+						"        if (hovered && description) {",
+						"            const panelWidth = 330;",
+						"            const panelHeight = 146;",
+						"            const textWidth = 300;",
+						"            const textHeight = 124;",
+						"            const padding = 12;",
+						"",
+						"            bg.width = panelWidth;",
+						"            bg.height = panelHeight;",
+						"",
+						"            // Получаем размеры игрового поля",
+						"            const screenWidth = runtime.layout.width;",
+						"            const screenHeight = runtime.layout.height;",
+						"",
+						"            // Получаем координату курсора на слое TooltipBG",
+						"            const [mouseX] = runtime.mouse.getMousePosition(bg.layer.name);",
+						"",
+						"            // Ограничиваем положение окна по горизонтали",
+						"            const maxLeft = Math.max(",
+						"                padding,",
+						"                screenWidth - panelWidth - padding",
+						"            );",
+						"",
+						"            const panelLeft = Math.max(",
+						"                padding,",
+						"                Math.min(",
+						"                    maxLeft,",
+						"                    hovered.x - panelWidth / 2",
+						"                )",
+						"            );",
+						"",
+						"            // Ограничиваем положение окна по вертикали",
+						"            const desiredTop = 355 - panelHeight / 2;",
+						"",
+						"            const maxTop = Math.max(",
+						"                padding,",
+						"                screenHeight - panelHeight - padding",
+						"            );",
+						"",
+						"            const panelTop = Math.max(",
+						"                padding,",
+						"                Math.min(maxTop, desiredTop)",
+						"            );",
+						"",
+						"            // Позиция фоновой панели",
+						"            bg.x = panelLeft + panelWidth / 2;",
+						"            bg.y = panelTop + panelHeight / 2;",
+						"",
+						"            // Позиция текста с внутренними отступами",
+						"            txt.x = panelLeft + (panelWidth - textWidth) / 2;",
+						"            txt.y = panelTop + (panelHeight - textHeight) / 2;",
+						"            txt.width = textWidth;",
+						"            txt.height = textHeight;",
+						"",
 						"            txt.text = String(description);",
-						"            bg.isVisible = true; txt.isVisible = true;",
-						"            bg.moveToTop(); txt.moveToTop();",
+						"",
+						"            bg.isVisible = true;",
+						"            txt.isVisible = true;",
+						"",
+						"            bg.moveToTop();",
+						"            txt.moveToTop();",
+						"",
 						"        } else {",
-						"            bg.isVisible = false; txt.isVisible = false;",
+						"            bg.isVisible = false;",
+						"            txt.isVisible = false;",
 						"        }",
 						"    }",
 						"}"
@@ -700,6 +876,15 @@
 					],
 					"actions": [
 						{
+							"id": "set-key",
+							"objectClass": "RunData",
+							"sid": 248250556635487,
+							"parameters": {
+								"key": "\"KilledEnemies\"",
+								"value": "RunData.Get(\"KilledEnemies\") + 1"
+							}
+						},
+						{
 							"id": "destroy",
 							"objectClass": "Enemy1",
 							"sid": 710605869417529
@@ -810,14 +995,31 @@
 					"type": "script",
 					"language": "javascript",
 					"script": [
-						"// Fish Totem: 1.5x coins, carry half coins between pickups.",
-						"{ const r=runtime.objects.RunData.getFirstInstance().getDataMap();",
-						"  if(Number(r.get(\"FishTotem\")||0)>0) {",
-						"    const half=Number(r.get(\"fishHalfCoin\")||0)+0.5;",
-						"    if(half>=1) { runtime.globalVars.GlobalCoins+=1; r.set(\"fishHalfCoin\",half-1); }",
-						"    else r.set(\"fishHalfCoin\",half);",
-						"  }",
-						"  if(Number(r.get(\"LuckyDice\")||0)>0 && Math.random()<0.25) runtime.globalVars.GlobalCoins+=1;",
+						"{",
+						"    const r = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"    let earned = 1;",
+						"",
+						"    if (Number(r.get(\"FishTotem\") || 0) > 0) {",
+						"        const half = Number(r.get(\"fishHalfCoin\") || 0) + 0.5;",
+						"",
+						"        if (half >= 1) {",
+						"            runtime.globalVars.GlobalCoins += 1;",
+						"            earned += 1;",
+						"            r.set(\"fishHalfCoin\", half - 1);",
+						"        } else {",
+						"            r.set(\"fishHalfCoin\", half);",
+						"        }",
+						"    }",
+						"",
+						"    if (Number(r.get(\"LuckyDice\") || 0) > 0 && Math.random() < 0.25) {",
+						"        runtime.globalVars.GlobalCoins += 1;",
+						"        earned += 1;",
+						"    }",
+						"",
+						"    r.set(",
+						"        \"TotalCoinsEarned\",",
+						"        Number(r.get(\"TotalCoinsEarned\") || 0) + earned",
+						"    );",
 						"}"
 					]
 				},
@@ -1182,9 +1384,12 @@
 					}
 				},
 				{
-					"id": "trigger-once-while-true",
+					"id": "for-each",
 					"objectClass": "System",
-					"sid": 692643272329618
+					"sid": 736821628335396,
+					"parameters": {
+						"object": "Enemy1"
+					}
 				}
 			],
 			"actions": [
@@ -1248,12 +1453,12 @@
 					}
 				},
 				{
-					"id": "add-to-instvar",
-					"objectClass": "Player",
-					"sid": 706201069688421,
+					"id": "set-key",
+					"objectClass": "RunData",
+					"sid": 198248137777578,
 					"parameters": {
-						"instance-variable": "KilledEnemies",
-						"value": "1"
+						"key": "\"KilledEnemies\"",
+						"value": "RunData.Get(\"KilledEnemies\") + 1"
 					}
 				}
 			],
@@ -1457,9 +1662,9 @@
 				{
 					"id": "set-text",
 					"objectClass": "KillsCount",
-					"sid": 383724535218112,
+					"sid": 771216860424681,
 					"parameters": {
-						"text": "\"убито: \" & Player.KilledEnemies"
+						"text": "\"убито: \" & RunData.Get(\"KilledEnemies\")"
 					}
 				},
 				{
@@ -1473,9 +1678,9 @@
 				{
 					"id": "set-text",
 					"objectClass": "StatisticCoins",
-					"sid": 223363623092542,
+					"sid": 333525528555497,
 					"parameters": {
-						"text": "\"заработано: \" & GlobalCoins"
+						"text": "\"заработано: \" & RunData.Get(\"TotalCoinsEarned\")"
 					}
 				},
 				{
@@ -1628,6 +1833,15 @@
 					"parameters": {
 						"variable": "GlobalCoins",
 						"value": "1"
+					}
+				},
+				{
+					"id": "set-key",
+					"objectClass": "RunData",
+					"sid": 139337333974616,
+					"parameters": {
+						"key": "\"TotalCoinsEarned\"",
+						"value": "RunData.Get(\"TotalCoinsEarned\") + Coin.Count - 1"
 					}
 				},
 				{
@@ -2575,6 +2789,7 @@
 						"",
 						"// Скрываем все иконки",
 						"for (const icon of icons) {",
+						"    icon.setAnimation(\"Pause\");",
 						"    icon.isVisible = false;",
 						"}",
 						"",
@@ -2598,11 +2813,221 @@
 						"        icons[i].animationFrame = frame;",
 						"        icons[i].isVisible = true;",
 						"    }",
+						"}",
+						"",
+						"// ==========================================",
+						"// ОТОБРАЖЕНИЕ СПУТНИКОВ В МЕНЮ ПАУЗЫ",
+						"// ==========================================",
+						"",
+						"const satellites = gameData.getJsonDataCopy().sputniki;",
+						"",
+						"const satelliteIcons = runtime.objects.PauseSputnikIcon",
+						"    .getAllInstances()",
+						"    .sort((a, b) => a.y - b.y || a.x - b.x);",
+						"",
+						"// Скрываем все иконки",
+						"for (const icon of satelliteIcons) {",
+						"    icon.setAnimation(\"Pause\");",
+						"    icon.isVisible = false;",
+						"}",
+						"",
+						"// Отображаем купленных спутников",
+						"for (const satellite of satellites) {",
+						"",
+						"    const level = Number(data.get(satellite.id) || 0);",
+						"",
+						"    if (level <= 0) continue;",
+						"",
+						"    const icon = satelliteIcons.find(instance => !instance.isVisible);",
+						"",
+						"    if (!icon) {",
+						"        console.error(\"Недостаточно ячеек для спутников!\");",
+						"        break;",
+						"    }",
+						"",
+						"    icon.animationFrame = Number(satellite.iconFrame) + (level >= 2 ? 5 : 0);",
+						"    icon.isVisible = true;",
+						"}",
+						"",
+						"// Начальное состояние вкладок при открытии паузы",
+						"const pauseBgStart = runtime.objects.PauseBg.getFirstInstance();",
+						"",
+						"if (pauseBgStart) {",
+						"    pauseBgStart.animationFrame = 0;",
+						"}",
+						"",
+						"const tabButtonsStart = runtime.objects.PauseTabButton.getAllInstances();",
+						"",
+						"for (const button of tabButtonsStart) {",
+						"    const id = Number(button.instVars.TabID);",
+						"",
+						"    button.animationFrame = id === 0 ? 1 : 2;",
 						"}"
 					]
 				}
 			],
 			"sid": 427088376553105
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-object-clicked",
+					"objectClass": "Мышь",
+					"sid": 487304632244799,
+					"parameters": {
+						"mouse-button": "left",
+						"click-type": "clicked",
+						"object-clicked": "BackButton"
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 391535639247009,
+					"parameters": {
+						"first-value": "IsPaused",
+						"comparison": 0,
+						"second-value": "1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-eventvar-value",
+					"objectClass": "System",
+					"sid": 685258119506869,
+					"parameters": {
+						"variable": "IsPaused",
+						"value": "0"
+					}
+				},
+				{
+					"id": "set-time-scale",
+					"objectClass": "System",
+					"sid": 728428574720332,
+					"parameters": {
+						"time-scale": "1.0"
+					}
+				},
+				{
+					"id": "set-visible",
+					"objectClass": "PauseBg",
+					"sid": 784015546117525,
+					"parameters": {
+						"visibility": "invisible"
+					}
+				}
+			],
+			"sid": 671790993655015
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-object-clicked",
+					"objectClass": "Мышь",
+					"sid": 745726440047560,
+					"parameters": {
+						"mouse-button": "left",
+						"click-type": "clicked",
+						"object-clicked": "MenuButton"
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 978070154434035,
+					"parameters": {
+						"first-value": "IsPaused",
+						"comparison": 0,
+						"second-value": "1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-eventvar-value",
+					"objectClass": "System",
+					"sid": 514652058181513,
+					"parameters": {
+						"variable": "IsPaused",
+						"value": "0"
+					}
+				},
+				{
+					"id": "set-time-scale",
+					"objectClass": "System",
+					"sid": 895945098942744,
+					"parameters": {
+						"time-scale": "1.0"
+					}
+				},
+				{
+					"id": "go-to-layout",
+					"objectClass": "System",
+					"sid": 141072407843330,
+					"parameters": {
+						"layout": "Main Menu"
+					}
+				}
+			],
+			"sid": 406297500091489
+		},
+		{
+			"eventType": "block",
+			"conditions": [
+				{
+					"id": "on-object-clicked",
+					"objectClass": "Мышь",
+					"sid": 605184728056271,
+					"parameters": {
+						"mouse-button": "left",
+						"click-type": "clicked",
+						"object-clicked": "PauseTabButton"
+					}
+				},
+				{
+					"id": "compare-two-values",
+					"objectClass": "System",
+					"sid": 427286401000250,
+					"parameters": {
+						"first-value": "IsPaused",
+						"comparison": 0,
+						"second-value": "1"
+					}
+				}
+			],
+			"actions": [
+				{
+					"id": "set-animation-frame",
+					"objectClass": "PauseBg",
+					"sid": 340018523078233,
+					"parameters": {
+						"frame-number": "PauseTabButton.TabID"
+					}
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"const pauseBg = runtime.objects.PauseBg.getFirstInstance();",
+						"",
+						"if (pauseBg) {",
+						"    const selectedTab = Number(pauseBg.animationFrame);",
+						"",
+						"    const buttons = runtime.objects.PauseTabButton.getAllInstances();",
+						"",
+						"    for (const button of buttons) {",
+						"        const id = Number(button.instVars.TabID);",
+						"",
+						"        button.animationFrame = id * 2 + (id === selectedTab ? 1 : 0);",
+						"    }",
+						"}"
+					]
+				}
+			],
+			"sid": 738321898873456
 		}
 	],
 	"sid": 411087049602231
