@@ -15,6 +15,13 @@
 		},
 		{
 			"type": "plugin",
+			"id": "Audio",
+			"name": "Аудио",
+			"author": "Scirra",
+			"bundled": false
+		},
+		{
+			"type": "plugin",
 			"id": "Button",
 			"name": "Кнопка",
 			"author": "Scirra",
@@ -190,7 +197,13 @@
 			"BackButton",
 			"MenuButton",
 			"PauseTabButton",
-			"SettingsPauseButton"
+			"SettingsPauseButton",
+			"Audio",
+			"MusicToggleBtn",
+			"SoundToggleBtn",
+			"ParamsHpText",
+			"ParamsCoinsText",
+			"ParamsIntervalText"
 		],
 		"subfolders": []
 	},
@@ -228,11 +241,61 @@
 			"subfolders": []
 		},
 		"sound": {
-			"items": [],
+			"items": [
+				{
+					"name": "shot.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 295989646923414,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "buy.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 197019194545977,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"music": {
-			"items": [],
+			"items": [
+				{
+					"name": "05. The Forgotten (Secret Room).webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 546638652017549,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "1-02. Home Sweet Home.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 600645011651220,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Burmal_Squad_Battle (1).webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 197367438068572,
+					"file-info": {
+						"purpose": "none"
+					}
+				},
+				{
+					"name": "Burmal_Squad_Menu.webm",
+					"type": "audio/webm; codecs=opus",
+					"sid": 267058114527220,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"video": {
@@ -240,7 +303,16 @@
 			"subfolders": []
 		},
 		"font": {
-			"items": [],
+			"items": [
+				{
+					"name": "RubikOne-Regular.ttf",
+					"type": "application/font-sfnt",
+					"sid": 752493152391656,
+					"file-info": {
+						"purpose": "none"
+					}
+				}
+			],
 			"subfolders": []
 		},
 		"icon": {

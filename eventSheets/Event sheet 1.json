@@ -252,6 +252,42 @@
 					"parameters": {
 						"frame-number": "GameData.Get(\"relics.4.frames.\" & RunData.Get(\"ForbiddenBook\"))"
 					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 900100200300404,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "-100",
+						"duration": "0.1",
+						"ending": "stop"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 491780281506968,
+					"parameters": {
+						"audio-file": {
+							"path": "Burmal_Squad_Battle (1)"
+						},
+						"loop": "looping",
+						"volume": "-100",
+						"stereo-pan": "0",
+						"tag-optional": "\"main\""
+					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 335952401584418,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : 0",
+						"duration": "2",
+						"ending": "keep-playing"
+					}
 				}
 			],
 			"sid": 657768115449599
@@ -485,7 +521,7 @@
 						"            const pauseOpen = pause && pause.isVisible;",
 						"",
 						"            // ==========================================",
-						"            // 1. ОПИСАНИЯ В МАГАЗИНЕ",
+						"            // 1. SHOP DESCRIPTIONS",
 						"            // ==========================================",
 						"",
 						"            if (shopOpen) {",
@@ -505,7 +541,7 @@
 						"                    }",
 						"                }",
 						"",
-						"                // Описания реликвий магазина",
+						"                // Relic descriptions in shop",
 						"                if (!hovered) {",
 						"                    const slots = runtime.objects.RelicSlot",
 						"                        .getAllInstances()",
@@ -533,7 +569,7 @@
 						"            }",
 						"",
 						"            // ==========================================",
-						"            // 2. ОПИСАНИЯ РЕЛИКВИЙ В ПАУЗЕ",
+						"            // 2. RELIC DESCRIPTIONS IN PAUSE",
 						"            // ==========================================",
 						"",
 						"            else if (pauseOpen) {",
@@ -559,7 +595,7 @@
 						"                }",
 						"",
 						"                // ==========================================",
-						"                // 3. ОПИСАНИЯ СПУТНИКОВ В ПАУЗЕ",
+						"                // 3. COMPANION DESCRIPTIONS IN PAUSE",
 						"                // ==========================================",
 						"",
 						"                if (!hovered) {",
@@ -595,7 +631,7 @@
 						"        }",
 						"",
 						"        // ==========================================",
-						"        // 4. ОТОБРАЖЕНИЕ ОПИСАНИЯ",
+						"        // 4. DISPLAY DESCRIPTION",
 						"        // ==========================================",
 						"",
 						"        if (hovered && description) {",
@@ -608,50 +644,58 @@
 						"            bg.width = panelWidth;",
 						"            bg.height = panelHeight;",
 						"",
-						"            // Получаем размеры игрового поля",
-						"            const screenWidth = runtime.layout.width;",
-						"            const screenHeight = runtime.layout.height;",
+						"            // Get the visible viewport of the tooltip layer",
+						"            const viewport = bg.layer.getViewport();",
 						"",
-						"            // Получаем координату курсора на слое TooltipBG",
+						"            // Get mouse coordinates in the tooltip layer",
 						"            const [mouseX] = runtime.mouse.getMousePosition(bg.layer.name);",
 						"",
-						"            // Ограничиваем положение окна по горизонтали",
-						"            const maxLeft = Math.max(",
-						"                padding,",
-						"                screenWidth - panelWidth - padding",
-						"            );",
+						"            // ==========================================",
+						"            // HORIZONTAL POSITION",
+						"            // ==========================================",
 						"",
-						"            const panelLeft = Math.max(",
-						"                padding,",
-						"                Math.min(",
-						"                    maxLeft,",
-						"                    hovered.x - panelWidth / 2",
+						"            const minCenterX = viewport.left + panelWidth / 2 + padding;",
+						"            const maxCenterX = viewport.right - panelWidth / 2 - padding;",
+						"",
+						"            const centerX = minCenterX <= maxCenterX",
+						"                ? Math.max(",
+						"                    minCenterX,",
+						"                    Math.min(maxCenterX, mouseX)",
 						"                )",
-						"            );",
+						"                : (viewport.left + viewport.right) / 2;",
 						"",
-						"            // Ограничиваем положение окна по вертикали",
-						"            const desiredTop = 355 - panelHeight / 2;",
+						"            // ==========================================",
+						"            // VERTICAL POSITION",
+						"            // ==========================================",
 						"",
-						"            const maxTop = Math.max(",
-						"                padding,",
-						"                screenHeight - panelHeight - padding",
-						"            );",
+						"            const minCenterY = viewport.top + panelHeight / 2 + padding;",
+						"            const maxCenterY = viewport.bottom - panelHeight / 2 - padding;",
 						"",
-						"            const panelTop = Math.max(",
-						"                padding,",
-						"                Math.min(maxTop, desiredTop)",
-						"            );",
+						"            const desiredCenterY = 355;",
 						"",
-						"            // Позиция фоновой панели",
-						"            bg.x = panelLeft + panelWidth / 2;",
-						"            bg.y = panelTop + panelHeight / 2;",
+						"            const centerY = minCenterY <= maxCenterY",
+						"                ? Math.max(",
+						"                    minCenterY,",
+						"                    Math.min(maxCenterY, desiredCenterY)",
+						"                )",
+						"                : (viewport.top + viewport.bottom) / 2;",
 						"",
-						"            // Позиция текста с внутренними отступами",
-						"            txt.x = panelLeft + (panelWidth - textWidth) / 2;",
-						"            txt.y = panelTop + (panelHeight - textHeight) / 2;",
+						"            // ==========================================",
+						"            // POSITION BACKGROUND",
+						"            // ==========================================",
+						"",
+						"            bg.x = centerX;",
+						"            bg.y = centerY;",
+						"",
+						"            // ==========================================",
+						"            // POSITION TEXT",
+						"            // ==========================================",
+						"",
+						"            txt.x = centerX - textWidth / 2;",
+						"            txt.y = centerY - textHeight / 2;",
+						"",
 						"            txt.width = textWidth;",
 						"            txt.height = textHeight;",
-						"",
 						"            txt.text = String(description);",
 						"",
 						"            bg.isVisible = true;",
@@ -731,7 +775,7 @@
 						"       boss._shotCooldown=w.boss.shotInterval;",
 						"       const shot=runtime.objects.Enemy1.createInstance(0,boss.x,boss.y);",
 						"       shot.instVars.Type=4; shot.instVars.HP=1;",
-						"       shot.setAnimation(\"Default\"); shot.width=24; shot.height=34;",
+						"       shot.setAnimation(\"BossBullet\"); shot.width=28; shot.height=28;",
 						"       shot.behaviors.Bullet.speed=w.boss.projectileSpeed;",
 						"       shot.behaviors.Bullet.angleOfMotion=Math.atan2(p.y-boss.y,p.x-boss.x);",
 						"       shot._life=w.boss.projectileLifetime;",
@@ -740,11 +784,147 @@
 						"   for(const s of enemies){",
 						"     if(s.instVars.Type!==4) continue;",
 						"     s._life=(s._life===undefined?w.boss.projectileLifetime:s._life)-runtime.dt;",
-						"     if(s._life<=0) s.destroy();",
+						"     if(s._life<=0 || s.instVars.HP<=0) s.destroy();",
 						"   }",
 						" }",
 						"}"
 					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Ползунки «Музыка» и «Звуки» во вкладке «Параметры» паузы (кадр 1 у PauseBg)",
+						"{",
+						"    const run = runtime.objects.RunData.getFirstInstance();",
+						"    const pause = runtime.objects.PauseBg.getFirstInstance();",
+						"    const music = runtime.objects.MusicToggleBtn.getFirstInstance();",
+						"    const sound = runtime.objects.SoundToggleBtn.getFirstInstance();",
+						"",
+						"    // Значения на вкладке «Настройки» (кадр 0) видны только в паузе",
+						"    if (pause) {",
+						"        const showStats = pause.isVisible && pause.animationFrame === 0;",
+						"        for (const type of [\"ParamsHpText\", \"ParamsCoinsText\", \"ParamsIntervalText\"]) {",
+						"            const text = runtime.objects[type].getFirstInstance();",
+						"            if (text) text.isVisible = showStats;",
+						"        }",
+						"    }",
+						"",
+						"    if (run && pause && music && sound) {",
+						"        const data = run.getDataMap();",
+						"        const show = pause.isVisible && pause.animationFrame === 1;",
+						"",
+						"        // Кадр 0 = включено, кадр 1 = выключено",
+						"        for (const [toggle, key] of [[music, \"MusicOff\"], [sound, \"SoundOff\"]]) {",
+						"            toggle.isVisible = show;",
+						"            toggle.stopAnimation();",
+						"            toggle.animationFrame = data.get(key) ? 1 : 0;",
+						"        }",
+						"",
+						"        // Обработчик клика подключается один раз за запуск игры",
+						"        if (!globalThis.pauseTogglesReady) {",
+						"            globalThis.pauseTogglesReady = true;",
+						"",
+						"            runtime.addEventListener(\"pointerdown\", e => {",
+						"                if (e.button !== 0 || runtime.layout.name !== \"Arena\") return;",
+						"",
+						"                const settings = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"",
+						"                for (const [type, key] of [[\"MusicToggleBtn\", \"MusicOff\"], [\"SoundToggleBtn\", \"SoundOff\"]]) {",
+						"                    const toggle = runtime.objects[type].getFirstInstance();",
+						"                    if (!toggle || !toggle.isVisible) continue;",
+						"",
+						"                    const [x, y] = toggle.layer.cssPxToLayer(e.clientX, e.clientY);",
+						"",
+						"                    if (Math.abs(x - toggle.x) <= toggle.width / 2 &&",
+						"                        Math.abs(y - toggle.y) <= toggle.height / 2) {",
+						"                        settings.set(key, settings.get(key) ? 0 : 1);",
+						"                        if (key === \"MusicOff\") settings.set(\"MusicChanged\", 1);",
+						"                    }",
+						"                }",
+						"            });",
+						"        }",
+						"",
+						"        // Передаём изменение музыки действию Audio, которое идёт следом",
+						"        const next = runtime.objects.NextWaveButton.getFirstInstance();",
+						"        const normalDb = next && next.isVisible ? -20 : 0; // в магазине музыка тише",
+						"        data.set(\"MusicDb\", data.get(\"MusicOff\") ? -100 : normalDb);",
+						"        data.set(\"MusicApply\", data.get(\"MusicChanged\") ? 1 : 0);",
+						"        data.set(\"MusicChanged\", 0);",
+						"    }",
+						"}",
+						"",
+						"// Кнопки «Заново» (поражение) и «Продолжить» (победа): новый забег с первой волны",
+						"if (!globalThis.endButtonsReady) {",
+						"    globalThis.endButtonsReady = true;",
+						"",
+						"    runtime.addEventListener(\"pointerdown\", e => {",
+						"        if (e.button !== 0 || runtime.layout.name !== \"Arena\") return;",
+						"",
+						"        const clicked = [[\"AgainButton\", \"LossMenu\"], [\"NextButton\", \"WinMenu\"]].some(([buttonType, menuType]) => {",
+						"            const button = runtime.objects[buttonType].getFirstInstance();",
+						"            const menu = runtime.objects[menuType].getFirstInstance();",
+						"            if (!button || !menu || !menu.isVisible || !button.isVisible) return false;",
+						"",
+						"            const [x, y] = button.layer.cssPxToLayer(e.clientX, e.clientY);",
+						"            return Math.abs(x - button.x) <= button.width / 2 &&",
+						"                   Math.abs(y - button.y) <= button.height / 2;",
+						"        });",
+						"        if (!clicked) return;",
+						"",
+						"        const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"        const relics = [\"LifeApple\",\"LuckyDice\",\"FishTotem\",\"NatureHeart\",\"ForbiddenBook\",\"BeastJaw\",\"PhoenixWing\",\"ThornOrb\",\"EnergyCapsule\",\"SteelFeather\"];",
+						"        const companions = [\"zhuzhik\",\"zaika\",\"apple\",\"witch\",\"ship\"];",
+						"        for (const key of [...relics, ...companions]) data.set(key, 0);",
+						"        for (const key of companions) data.set(\"companionCooldown_\" + key, 0);",
+						"        for (const key of [\"KilledEnemies\",\"TotalCoinsEarned\",\"phoenixUsed\",\"fishHalfCoin\"]) data.set(key, 0);",
+						"        runtime.globalVars.CurrentWave = 0;",
+						"        runtime.globalVars.GlobalCoins = 0;",
+						"        runtime.globalVars.GameTimer = 0;",
+						"",
+						"        // Чтобы поражение не сработало повторно до перезапуска уровня",
+						"        const player = runtime.objects.Player.getFirstInstance();",
+						"        if (player) player.instVars.HP = player.instVars.HPMAX;",
+						"",
+						"        runtime.goToLayout(\"Arena\");",
+						"    });",
+						"}"
+					]
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 900100200300402,
+					"parameters": {
+						"tag": "RunData.Get(\"MusicApply\") = 1 ? \"main\" : \"none\"",
+						"db": "RunData.Get(\"MusicDb\")",
+						"duration": "0.1",
+						"ending": "keep-playing"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsCoinsText",
+					"sid": 910098037525757,
+					"parameters": {
+						"text": "1"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsHpText",
+					"sid": 114466448730609,
+					"parameters": {
+						"text": "Player.HPMAX"
+					}
+				},
+				{
+					"id": "set-text",
+					"objectClass": "ParamsIntervalText",
+					"sid": 307156375650694,
+					"parameters": {
+						"text": "Player.ShotSpeed"
+					}
 				}
 			],
 			"sid": 695917871317759
@@ -881,7 +1061,7 @@
 							"sid": 248250556635487,
 							"parameters": {
 								"key": "\"KilledEnemies\"",
-								"value": "RunData.Get(\"KilledEnemies\") + 1"
+								"value": "RunData.Get(\"KilledEnemies\") + (Enemy1.Type = 4 ? 0 : 1)"
 							}
 						},
 						{
@@ -1095,6 +1275,20 @@
 					"parameters": {
 						"instance-variable": "Targeted",
 						"value": "true"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 698323494892937,
+					"parameters": {
+						"audio-file": {
+							"path": "shot"
+						},
+						"loop": "not-looping",
+						"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : -10",
+						"stereo-pan": "0",
+						"tag-optional": "\"\""
 					}
 				}
 			],
@@ -1384,6 +1578,16 @@
 					}
 				},
 				{
+					"id": "compare-instance-variable",
+					"objectClass": "Enemy1",
+					"sid": 900100200300602,
+					"parameters": {
+						"instance-variable": "Type",
+						"comparison": 1,
+						"value": "4"
+					}
+				},
+				{
 					"id": "for-each",
 					"objectClass": "System",
 					"sid": 736821628335396,
@@ -1473,7 +1677,7 @@
 					"sid": 901087080891643,
 					"parameters": {
 						"first-value": "Player.HP",
-						"comparison": 0,
+						"comparison": 3,
 						"second-value": "0"
 					}
 				}
@@ -1523,9 +1727,32 @@
 					}
 				},
 				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Запоминаем настройки звука перед очисткой RunData",
+						"{",
+						"    const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"    globalThis.audioSettings = [data.get(\"MusicOff\") || 0, data.get(\"SoundOff\") || 0];",
+						"}"
+					]
+				},
+				{
 					"id": "clear",
 					"objectClass": "RunData",
 					"sid": 649336833019640
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Возвращаем настройки звука после очистки",
+						"{",
+						"    const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"    data.set(\"MusicOff\", globalThis.audioSettings[0]);",
+						"    data.set(\"SoundOff\", globalThis.audioSettings[1]);",
+						"}"
+					]
 				},
 				{
 					"id": "set-visible",
@@ -1876,6 +2103,17 @@
 						"  if(b && r && Number(r.getDataMap().get(\"LifeApple\")||0)>0) b.isVisible=true;",
 						"}"
 					]
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 831187449872372,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : -20",
+						"duration": "3",
+						"ending": "keep-playing"
+					}
 				}
 			],
 			"sid": 434450138119113,
@@ -2141,7 +2379,7 @@
 								" if (item && slot && btn && label) {",
 								"   const owned = Number(r.getDataMap().get(item.id) || 0);",
 								"   slot.animationFrame = Number(item.iconFrame) + (owned >= 1 ? 5 : 0);",
-								"   label.text = owned >= 1 ? \"Улучшить: \" + btn.instVars.price : String(btn.instVars.price);",
+								"   label.text = String(btn.instVars.price);",
 								" }",
 								"}"
 							]
@@ -2222,6 +2460,20 @@
 					"parameters": {
 						"key": "BuyButton.itemId",
 						"value": "RunData.Get(BuyButton.itemId) + 1"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 460431739437076,
+					"parameters": {
+						"audio-file": {
+							"path": "buy"
+						},
+						"loop": "not-looping",
+						"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+						"stereo-pan": "0",
+						"tag-optional": "\"\""
 					}
 				}
 			],
@@ -2334,6 +2586,20 @@
 							"parameters": {
 								"frame-number": "1"
 							}
+						},
+						{
+							"id": "play",
+							"objectClass": "Audio",
+							"sid": 265772313063018,
+							"parameters": {
+								"audio-file": {
+									"path": "buy"
+								},
+								"loop": "not-looping",
+								"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+								"stereo-pan": "0",
+								"tag-optional": "\"\""
+							}
 						}
 					],
 					"sid": 868004906973153
@@ -2367,6 +2633,20 @@
 							"sid": 339355004959840,
 							"parameters": {
 								"frame-number": "1"
+							}
+						},
+						{
+							"id": "play",
+							"objectClass": "Audio",
+							"sid": 860958682028724,
+							"parameters": {
+								"audio-file": {
+									"path": "buy"
+								},
+								"loop": "not-looping",
+								"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+								"stereo-pan": "0",
+								"tag-optional": "\"\""
 							}
 						}
 					],
@@ -2525,6 +2805,17 @@
 					"sid": 330981212839390,
 					"parameters": {
 						"time-scale": "1.0"
+					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 986017242964331,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : 0",
+						"duration": "3",
+						"ending": "keep-playing"
 					}
 				}
 			],
@@ -2718,6 +3009,28 @@
 					"parameters": {
 						"key": 27
 					}
+				},
+				{
+					"id": "compare-eventvar",
+					"objectClass": "System",
+					"sid": 900100200300403,
+					"parameters": {
+						"variable": "WaveTimer",
+						"comparison": 4,
+						"value": "0"
+					}
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "LossMenu",
+					"sid": 900100200300405,
+					"isInverted": true
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "WinMenu",
+					"sid": 900100200300601,
+					"isInverted": true
 				}
 			],
 			"actions": [
