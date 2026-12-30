@@ -59,6 +59,31 @@
 					"parameters": {
 						"visibility": "invisible"
 					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 900100200300406,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "-100",
+						"duration": "2",
+						"ending": "stop"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 492069503674323,
+					"parameters": {
+						"audio-file": {
+							"path": "05. The Forgotten (Secret Room)"
+						},
+						"loop": "not-looping",
+						"volume": "RunData.Get(\"MusicOff\") = 1 ? -100 : 0",
+						"stereo-pan": "0",
+						"tag-optional": "\"menu\""
+					}
 				}
 			],
 			"sid": 782879169835847
@@ -228,6 +253,17 @@
 							"sid": 544980037562192,
 							"parameters": {
 								"layout": "Arena"
+							}
+						},
+						{
+							"id": "fade-volume",
+							"objectClass": "Audio",
+							"sid": 302504565686323,
+							"parameters": {
+								"tag": "\"menu\"",
+								"db": "-100",
+								"duration": "2",
+								"ending": "stop"
 							}
 						}
 					],

@@ -252,6 +252,42 @@
 					"parameters": {
 						"frame-number": "GameData.Get(\"relics.4.frames.\" & RunData.Get(\"ForbiddenBook\"))"
 					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 900100200300404,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "-100",
+						"duration": "0.1",
+						"ending": "stop"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 491780281506968,
+					"parameters": {
+						"audio-file": {
+							"path": "Burmal_Squad_Battle (1)"
+						},
+						"loop": "looping",
+						"volume": "-100",
+						"stereo-pan": "0",
+						"tag-optional": "\"main\""
+					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 335952401584418,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : 0",
+						"duration": "2",
+						"ending": "keep-playing"
+					}
 				}
 			],
 			"sid": 657768115449599
@@ -745,6 +781,73 @@
 						" }",
 						"}"
 					]
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Ползунки «Музыка» и «Звуки» во вкладке «Параметры» паузы (кадр 1 у PauseBg)",
+						"{",
+						"    const run = runtime.objects.RunData.getFirstInstance();",
+						"    const pause = runtime.objects.PauseBg.getFirstInstance();",
+						"    const music = runtime.objects.MusicToggleBtn.getFirstInstance();",
+						"    const sound = runtime.objects.SoundToggleBtn.getFirstInstance();",
+						"",
+						"    if (run && pause && music && sound) {",
+						"        const data = run.getDataMap();",
+						"        const show = pause.isVisible && pause.animationFrame === 1;",
+						"",
+						"        // Кадр 0 = включено, кадр 1 = выключено",
+						"        for (const [toggle, key] of [[music, \"MusicOff\"], [sound, \"SoundOff\"]]) {",
+						"            toggle.isVisible = show;",
+						"            toggle.stopAnimation();",
+						"            toggle.animationFrame = data.get(key) ? 1 : 0;",
+						"        }",
+						"",
+						"        // Обработчик клика подключается один раз за запуск игры",
+						"        if (!globalThis.pauseTogglesReady) {",
+						"            globalThis.pauseTogglesReady = true;",
+						"",
+						"            runtime.addEventListener(\"pointerdown\", e => {",
+						"                if (e.button !== 0 || runtime.layout.name !== \"Arena\") return;",
+						"",
+						"                const settings = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"",
+						"                for (const [type, key] of [[\"MusicToggleBtn\", \"MusicOff\"], [\"SoundToggleBtn\", \"SoundOff\"]]) {",
+						"                    const toggle = runtime.objects[type].getFirstInstance();",
+						"                    if (!toggle || !toggle.isVisible) continue;",
+						"",
+						"                    const [x, y] = toggle.layer.cssPxToLayer(e.clientX, e.clientY);",
+						"",
+						"                    if (Math.abs(x - toggle.x) <= toggle.width / 2 &&",
+						"                        Math.abs(y - toggle.y) <= toggle.height / 2) {",
+						"                        settings.set(key, settings.get(key) ? 0 : 1);",
+						"                        if (key === \"MusicOff\") settings.set(\"MusicChanged\", 1);",
+						"                    }",
+						"                }",
+						"            });",
+						"        }",
+						"",
+						"        // Передаём изменение музыки действию Audio, которое идёт следом",
+						"        const next = runtime.objects.NextWaveButton.getFirstInstance();",
+						"        const normalDb = next && next.isVisible ? -20 : 0; // в магазине музыка тише",
+						"        data.set(\"MusicDb\", data.get(\"MusicOff\") ? -100 : normalDb);",
+						"        data.set(\"MusicApply\", data.get(\"MusicChanged\") ? 1 : 0);",
+						"        data.set(\"MusicChanged\", 0);",
+						"    }",
+						"}"
+					]
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 900100200300402,
+					"parameters": {
+						"tag": "RunData.Get(\"MusicApply\") = 1 ? \"main\" : \"none\"",
+						"db": "RunData.Get(\"MusicDb\")",
+						"duration": "0.1",
+						"ending": "keep-playing"
+					}
 				}
 			],
 			"sid": 695917871317759
@@ -1095,6 +1198,20 @@
 					"parameters": {
 						"instance-variable": "Targeted",
 						"value": "true"
+					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 698323494892937,
+					"parameters": {
+						"audio-file": {
+							"path": "shot"
+						},
+						"loop": "not-looping",
+						"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : -10",
+						"stereo-pan": "0",
+						"tag-optional": "\"\""
 					}
 				}
 			],
@@ -1523,9 +1640,32 @@
 					}
 				},
 				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Запоминаем настройки звука перед очисткой RunData",
+						"{",
+						"    const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"    globalThis.audioSettings = [data.get(\"MusicOff\") || 0, data.get(\"SoundOff\") || 0];",
+						"}"
+					]
+				},
+				{
 					"id": "clear",
 					"objectClass": "RunData",
 					"sid": 649336833019640
+				},
+				{
+					"type": "script",
+					"language": "javascript",
+					"script": [
+						"// Возвращаем настройки звука после очистки",
+						"{",
+						"    const data = runtime.objects.RunData.getFirstInstance().getDataMap();",
+						"    data.set(\"MusicOff\", globalThis.audioSettings[0]);",
+						"    data.set(\"SoundOff\", globalThis.audioSettings[1]);",
+						"}"
+					]
 				},
 				{
 					"id": "set-visible",
@@ -1876,6 +2016,17 @@
 						"  if(b && r && Number(r.getDataMap().get(\"LifeApple\")||0)>0) b.isVisible=true;",
 						"}"
 					]
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 831187449872372,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : -20",
+						"duration": "3",
+						"ending": "keep-playing"
+					}
 				}
 			],
 			"sid": 434450138119113,
@@ -2223,6 +2374,20 @@
 						"key": "BuyButton.itemId",
 						"value": "RunData.Get(BuyButton.itemId) + 1"
 					}
+				},
+				{
+					"id": "play",
+					"objectClass": "Audio",
+					"sid": 460431739437076,
+					"parameters": {
+						"audio-file": {
+							"path": "buy"
+						},
+						"loop": "not-looping",
+						"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+						"stereo-pan": "0",
+						"tag-optional": "\"\""
+					}
 				}
 			],
 			"sid": 553087253467088
@@ -2334,6 +2499,20 @@
 							"parameters": {
 								"frame-number": "1"
 							}
+						},
+						{
+							"id": "play",
+							"objectClass": "Audio",
+							"sid": 265772313063018,
+							"parameters": {
+								"audio-file": {
+									"path": "buy"
+								},
+								"loop": "not-looping",
+								"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+								"stereo-pan": "0",
+								"tag-optional": "\"\""
+							}
 						}
 					],
 					"sid": 868004906973153
@@ -2367,6 +2546,20 @@
 							"sid": 339355004959840,
 							"parameters": {
 								"frame-number": "1"
+							}
+						},
+						{
+							"id": "play",
+							"objectClass": "Audio",
+							"sid": 860958682028724,
+							"parameters": {
+								"audio-file": {
+									"path": "buy"
+								},
+								"loop": "not-looping",
+								"volume": "RunData.Get(\"SoundOff\") = 1 ? -100 : 0",
+								"stereo-pan": "0",
+								"tag-optional": "\"\""
 							}
 						}
 					],
@@ -2525,6 +2718,17 @@
 					"sid": 330981212839390,
 					"parameters": {
 						"time-scale": "1.0"
+					}
+				},
+				{
+					"id": "fade-volume",
+					"objectClass": "Audio",
+					"sid": 986017242964331,
+					"parameters": {
+						"tag": "\"main\"",
+						"db": "RunData.Get(\"MusicOff\") = 1 ? -100 : 0",
+						"duration": "3",
+						"ending": "keep-playing"
 					}
 				}
 			],
@@ -2718,6 +2922,22 @@
 					"parameters": {
 						"key": 27
 					}
+				},
+				{
+					"id": "compare-eventvar",
+					"objectClass": "System",
+					"sid": 900100200300403,
+					"parameters": {
+						"variable": "WaveTimer",
+						"comparison": 4,
+						"value": "0"
+					}
+				},
+				{
+					"id": "is-visible",
+					"objectClass": "LossMenu",
+					"sid": 900100200300405,
+					"isInverted": true
 				}
 			],
 			"actions": [
